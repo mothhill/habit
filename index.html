@@ -1061,7 +1061,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.137';
+const APP_VER = 'v19.11.138';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* v19.11.132 (25/11): tự kiểm bản mới qua version.json. Máy chạy bản cũ (STALE) KHÔNG gửi lệnh ghi (saveRow: META/XP/phạt/Tà tu) cho tới khi tải lại; ghi tạm ở WAL, tải lại xong gửi bằng mã mới. */
@@ -6458,7 +6458,7 @@ function runCard(){
 function runDyn(){
   const f = RUNF, raw = runNum(f.km), min = runNum(f.min); let h = '';
   if (f.type === 'bike') h += `<div class="run-note">${raw > 0 ? `${runKmTxt(raw)} km đạp xe = ${runKmTxt(Math.round(raw/4*100)/100)} km` : 'Đạp xe: km tính = km gốc ÷ 4'}</div>`;
-  else { const calc = min > 0 && raw > 0 ? min/raw : null, op = f.ocr && f.ocr.pace != null ? f.ocr.pace : null, p = op != null && !(calc != null && (Math.abs(op - calc)/calc > .15 || Math.abs(op - min)/min < .03)) ? op : calc;   /* 29/11: pace đọc lệch >15% so với phút/km tính được, hoặc gần bằng thời gian tập → dùng pace tính */
+  else { const calc = min > 0 && raw > 0 ? min/raw : null, op = f.ocr && f.ocr.pace != null ? f.ocr.pace : null, p = op != null && !(calc != null && calc >= 2 && calc <= 60 && (Math.abs(op - calc)/calc > .15 || Math.abs(op - min)/min < .03)) ? op : calc;   /* 29/11: pace đọc lệch >15% so với phút/km tính được, hoặc gần bằng thời gian tập → dùng pace tính */
     if (p != null) h += `<div class="run-pace">Pace ${runPaceTxt(p)}/km${p === op && op != null ? ' (đọc từ ảnh)' : ''}</div>`; }
   return h;
 }
