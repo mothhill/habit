@@ -1061,7 +1061,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.138';
+const APP_VER = 'v19.11.139';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* v19.11.132 (25/11): tự kiểm bản mới qua version.json. Máy chạy bản cũ (STALE) KHÔNG gửi lệnh ghi (saveRow: META/XP/phạt/Tà tu) cho tới khi tải lại; ghi tạm ở WAL, tải lại xong gửi bằng mã mới. */
@@ -3047,8 +3047,7 @@ function sleepVerdict(h){
 /* ---- Công cụ đi kèm thói quen: chỉ hiện khi thói quen đó đã mở khoá. Dữ liệu lưu trong mục t của ngày. ---- */
 const TOOLS = [
   {k:'focus', c:'15', ic:'⏱️', n:'Tập trung', re:/(khoi|25 phut|tap trung|phan tam|dien thoai|1 viec)/},
-  {k:'grat', c:'28', ic:'🙏', n:'Biết ơn', re:/(biet on|cam on)/},
-  {k:'exp', c:'08', ic:'💸', n:'Chi tiêu', re:/(chi tieu|ghi chi|tieu dung)/}];
+  {k:'grat', c:'28', ic:'🙏', n:'Biết ơn', re:/(biet on|cam on)/}];
 const EXP_CAT = ['Ăn uống','Đi lại','Mua sắm','Hoá đơn','Học tập','Giải trí','Gia đình','Khác'];
 const MOODS = ['😞','😕','😐','🙂','😄'];
 let TOOLK = (() => { try { return localStorage.getItem('rh_tool') || ''; } catch(e){ return ''; } })();
@@ -3074,16 +3073,6 @@ function toolsCard(){
       ${[0,1,2].map(i => `<input type="text" maxlength="160" placeholder="${['Hôm nay mình biết ơn vì…','Một người mình muốn cảm ơn…','Một điều nhỏ làm mình vui…'][i]}" value="${esc(it[i] || '')}" data-grat="${i}">`).join('')}
       <button class="btn" data-gsave>💾 Lưu nhật ký</button></div>
       <div class="rule">Đủ 3 điều = tự tích thói quen ${NO('28')}. Chỉ mình bạn xem.</div>`;
-  } else {
-    const t = tPeek('08', D.today), list = t.x || [], ym = D.today.slice(0,7);
-    let mon = 0, emo = 0; D.days.forEach(d => { if (d.slice(0,7) !== ym) return; (tPeek('08', d).x || []).forEach(r => { mon += r.a; if (r.e) emo += r.a; }); });
-    const day = list.reduce((a,r) => a + r.a, 0);
-    body = `<div class="te"><input type="text" inputmode="numeric" placeholder="Số tiền, ví dụ 45000" data-expa>
-      <select data-expc>${EXP_CAT.map(c => `<option>${c}</option>`).join('')}</select>
-      <label class="tee"><input type="checkbox" data-expe> Chi theo cảm xúc</label><button class="btn" data-expadd>＋ Thêm</button></div>
-      <div class="tel">${list.map((r,i) => `<div><span>${esc(r.c)}${r.e ? ' · 💭' : ''}</span><b>${vnd(r.a)}</b><button class="lnk" data-expdel="${i}">xoá</button></div>`).join('') || '<div class="muted">Hôm nay chưa ghi khoản nào.</div>'}</div>
-      <div class="tes"><span>Hôm nay <b>${vnd(day)}</b></span><span>Tháng ${+ym.slice(5)} <b>${vnd(mon)}</b></span><span>Theo cảm xúc <b>${mon ? Math.round(emo/mon*100) : 0}%</b></span></div>
-      <div class="rule">Ghi khoản đầu tiên = tự tích thói quen ${NO('08')}.</div>`;
   }
   return `<div class="card tools"><div class="seg small ttabs">${tabs}</div>${body}</div>`;
 }
@@ -3098,7 +3087,7 @@ function focusTick(){
         toast('🎉 Xong 1 khối tập trung 25 phút!'); if (!toolTick('15', D.today, TOOLS[0].re)) render(); } } }, 1000);
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-toolk],[data-focusgo],[data-focusstop],[data-gmood],[data-gsave],[data-expadd],[data-expdel]'); if (!t || !D) return;
+  const t = e.target.closest('[data-toolk],[data-focusgo],[data-focusstop],[data-gmood],[data-gsave]'); if (!t || !D) return;
   const ds = t.dataset;
   if (ds.toolk){ TOOLK = ds.toolk; try { localStorage.setItem('rh_tool', TOOLK); } catch(err){} render(); return; }
   if (ds.focusgo !== undefined){ try { localStorage.setItem('rh_focus', String(Date.now() + 25*60000)); } catch(err){} render(); focusTick(); return; }
@@ -3108,11 +3097,6 @@ document.addEventListener('click', e => {
     markDirty(rowKeyOf('28', T));
     if (g.g.every(Boolean)){ toast('🙏 Đã lưu nhật ký biết ơn'); if (!toolTick('28', D.today, TOOLS[1].re)) render(); }
     else { toast('Đã lưu. Viết đủ 3 điều để tự tích thói quen nhé'); render(); } return; }
-  if (ds.expadd !== undefined){ const a = +String((document.querySelector('[data-expa]') || {}).value || '').replace(/[^\d]/g, '');
-    if (!(a > 0)) return toast('Hãy nhập số tiền');
-    const x = tData('08'); x.x = x.x || []; x.x.push({a, c: (document.querySelector('[data-expc]') || {}).value || 'Khác', e: (document.querySelector('[data-expe]') || {}).checked ? 1 : 0});
-    markDirty(rowKeyOf('08', T)); toast('💸 Đã ghi ' + vnd(a)); if (!toolTick('08', D.today, TOOLS[2].re)) render(); return; }
-  if (ds.expdel !== undefined){ const x = tData('08'); (x.x || []).splice(+ds.expdel, 1); markDirty(rowKeyOf('08', T)); render(); return; }
 });
 
 /* ---- Công cụ tự tích thói quen (chạy bộ → Thể dục; giờ ngủ → Sinh hoạt điều độ) ---- */
@@ -8009,11 +7993,10 @@ const HELP = [
    'Đọc câu mở đầu, rồi đọc hoặc nghe tối thiểu 10 phút. Nghe sách nói thì mở loa ngoài, để điện thoại gần loa.',
    'Có thể gửi tệp ghi âm thu sẵn trong ngày, nhớ có câu mở đầu.',
    'Nội dung được tóm tắt vào Nhật ký đọc. Đạt thì app tự tích 30 phút nâng cao kiến thức.']},
- {ic:'🧰', t:'Tập trung, biết ơn, chi tiêu', img:'tools', s:[
+ {ic:'🧰', t:'Tập trung, biết ơn', img:'tools', s:[
    'Nằm trong 🧠 Tâm Trí, hiện khi thói quen tương ứng đã mở.',
    '⏱️ Tập trung: khối 25 phút, cất điện thoại. Xong 1 khối là tự tích.',
-   '🙏 Biết ơn: ghi 3 điều biết ơn và tâm trạng (chỉ mình bạn xem).',
-   '💸 Chi tiêu: ghi từng khoản theo nhóm, xem tổng ngày, tháng.']},
+   '🙏 Biết ơn: ghi 3 điều biết ơn và tâm trạng (chỉ mình bạn xem).',]},
  {ic:'🏆', t:'Điểm, cấp độ, xếp hạng', s:[
    'Mỗi việc hằng ngày +10 XP, việc hằng tuần +30 XP, ngày đủ 100% được thưởng thêm.',
    'XP giúp nhân vật đồng hành lên cấp. Huy hiệu xem ở 🏆 Thành tích → Huy hiệu, nhân vật đồng hành ở 🏆 Thành tích → Thú cưng.',
