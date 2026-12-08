@@ -1102,7 +1102,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.143';
+const APP_VER = 'v19.11.144';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* v19.11.132 (25/11): tự kiểm bản mới qua version.json. Máy chạy bản cũ (STALE) KHÔNG gửi lệnh ghi (saveRow: META/XP/phạt/Tà tu) cho tới khi tải lại; ghi tạm ở WAL, tải lại xong gửi bằng mã mới. */
@@ -3847,7 +3847,8 @@ const FAMILIES = [
  {k:'conn', ic:'🤝', n:'Kết nối', c:['30','27','24','05']},
  {k:'work', ic:'💰', n:'Công việc và tiền', c:['08','09','20','19']}];
 const FAM_ON = true;
-const AUTO_C = ['01','04','06','15','13','03','28','30'];   // 08/12/2026: tự tích (chạy bộ, ngủ, tập trung, Tâm Trí) + kết nối (28, 30) → cuối Hôm nay
+const AUTO_C = ['01','04','13','03','30'];   // 08/12/2026 (sửa): chỉ thói quen KHÔNG tick tay được → cuối Hôm nay; 06/15/28 có dòng tick tay nên ở nhóm tick
+const isAutoC = c => AUTO_C.includes(c) && (c !== '30' || dhPairNow());   // 30: chỉ khi đã có bạn (điểm tự chấm, chỉ xem); chưa có bạn → tick tay
 function familyView(i, w, d, dt, isT, dEd){
   const isWeekly = h => !!(D.weekly[h.code]);
   const out = [], soon = [], autoL = [];
@@ -3863,8 +3864,8 @@ function familyView(i, w, d, dt, isT, dEd){
     const cardOf = h => isWeekly(h)
       ? card(h, 'weekly', D.weekly[h.code][w], {isNew: isNewH(h), streak: 0, lock: ''})
       : card(h, 'daily', D.daily[h.code][i], {isNew: isNewH(h), streak: isT ? habitStreak(h) : 0, lock: ''});
-    open.filter(h => AUTO_C.includes(h.code) && h.code !== '01').forEach(h => autoL.push(h));
-    const tk = open.filter(h => !AUTO_C.includes(h.code)); if (!tk.length) return;
+    open.filter(h => isAutoC(h.code) && h.code !== '01').forEach(h => autoL.push(h));
+    const tk = open.filter(h => !isAutoC(h.code)); if (!tk.length) return;
     const tDone = tk.filter(h => isWeekly(h) ? D.weekly[h.code][w] : D.daily[h.code][i]).length;
     const cards0 = open.map(h => isWeekly(h)
       ? card(h, 'weekly', D.weekly[h.code][w], {isNew: isNewH(h), streak: 0, lock: ''})
@@ -3885,7 +3886,7 @@ function familyView(i, w, d, dt, isT, dEd){
   const isNewA = h => h.start <= d && (dt - pd(h.start))/864e5 < 7 && !SETTINGS.unlockAll;
   autoL.sort((a, b) => AUTO_C.indexOf(a.code) - AUTO_C.indexOf(b.code));
   const autoCards = autoL.map(h => isWeekly(h) ? card(h, 'weekly', D.weekly[h.code][w], {isNew: isNewA(h), streak: 0, lock: ''}) : card(h, 'daily', D.daily[h.code][i], {isNew: isNewA(h), streak: isT ? habitStreak(h) : 0, lock: ''})).join('');
-  const autoBox = autoCards || auto0 ? `<div class="card fam fauto-box"><div class="famh"><span class="fic">⚙️</span><b>Tự động & kết nối</b><span class="flv">tự tích</span></div><div class="rule" style="margin:2px 0 8px">Tự tích khi chạy bộ, ghi giờ ngủ, hẹn giờ tập trung, ghi âm Tâm Trí, ghi ở 💞 Kết nối. Vẫn chạm thẻ để xem hoặc tick tay khi cần.</div>${auto0}<div class="list fsteps${dEd ? '' : ' ro'}">${autoCards}</div></div>` : '';
+  const autoBox = autoCards || auto0 ? `<div class="card fam fauto-box"><div class="famh"><span class="fic">⚙️</span><b>Tự động</b><span class="flv">tự tích</span></div><div class="rule" style="margin:2px 0 8px">Không tick tay: tự tích khi nộp bài chạy bộ (gym bấm 1 chạm trên thẻ), ghi âm Tâm Trí đạt, điểm đồng hành tự chấm. Chạm thẻ để xem.</div>${auto0}<div class="list fsteps${dEd ? '' : ' ro'}">${autoCards}</div></div>` : '';
   return late + out.join('') + autoBox + (soon.length ? `<div class="fsoon">Sắp mở: ${soon.join(' · ')}</div>` : '');
 }
 /* Sinh nhật 7 ngày tới (ai cũng thấy ngày-tháng) */
