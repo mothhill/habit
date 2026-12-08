@@ -1102,7 +1102,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.144';
+const APP_VER = 'v19.11.145';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* v19.11.132 (25/11): tự kiểm bản mới qua version.json. Máy chạy bản cũ (STALE) KHÔNG gửi lệnh ghi (saveRow: META/XP/phạt/Tà tu) cho tới khi tải lại; ghi tạm ở WAL, tải lại xong gửi bằng mã mới. */
@@ -8176,7 +8176,7 @@ async function mindSample(blobs){
   } catch(e){ return null; }
   finally { try { ac && ac.close(); } catch(e){} }
 }
-/* ===== 26/11: chuyển giọng nói thành chữ ngay lúc ghi (Web Speech API, vi-VN). Chữ gửi kèm bài để máy chủ cho Claude chấm; máy không hỗ trợ / chữ rỗng → máy chủ chấm bằng tệp ghi âm (Gemini) như cũ ===== */
+/* ===== 26/11: chuyển giọng nói thành chữ ngay lúc ghi (Web Speech API, vi-VN). Chữ gửi kèm bài để máy chủ cho Claude chấm; máy không chuyển được chữ → bài không được tính, báo dùng Chrome Android/máy tính hoặc gửi tệp (08/12: KHÔNG gửi Gemini, KHÔNG cho gõ/dán; Gemini chỉ cho tệp gửi lên) ===== */
 const sttTail = r => { const t = ((r.text || '') + ' ' + (r.live || '')).trim(); return t.length > 400 ? '…' + t.slice(-400) : t; };
 function sttShow(r){ const el = document.querySelector('[data-mtx]'); if (el && MREC === r){ const t = sttTail(r); if (t) el.textContent = t; } }
 function sttStart(r){
@@ -8262,8 +8262,18 @@ async function mindDeliver(it){
   const more = []; for (const p of (it.more || [])){ const mb = await blobB64(p.blob); if (mb) more.push({b64: mb, mime: p.mime, secs: p.secs}); }
   const x = await Promise.race([call('mindSubmit', TOKEN, {rid: it.rid, kind: it.kind, b64, mime: it.mime, secs: it.secs, mode: it.mode, yest: it.yest || 0, upload: it.upload || 0, fmod: it.fmod || 0, text: it.text || '', sample: it.sample || '', voiced: it.voiced || 0, more, created: it.created || 0, tried: it.tried || 0}),
     new Promise((_, no) => setTimeout(() => no(new Error('TIMEOUT')), 180000))]);
+  if (x && x.noSpeech){ try { await OBX.del(it.rid); } catch(e){} return x; }   // 08/12: máy không nhận được giọng → bài không được tính, bỏ khỏi hộp thư
   try { await OBX.del(it.rid); } catch(e){}
   return x;
+}
+/** 08/12 (thầy chốt): máy không chuyển được giọng nói thành chữ → bài KHÔNG được tính; không cho gõ/dán. Chỉ báo rõ cách khác (Chrome Android/máy tính, hoặc gửi tệp ghi âm). */
+function noSpeechNotice(msg){
+  const old = document.getElementById('nospeech'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'nospeech';
+  d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML = '<div style="background:#fff;color:#111;border-radius:12px;padding:16px;max-width:520px;width:100%"><div style="font-weight:700;margin-bottom:6px">🎙️ Bài chưa được tính</div><div data-ns-msg style="font-size:14px;margin-bottom:12px"></div><div style="text-align:right"><button type="button" data-ns-ok>Đã hiểu</button></div></div>';
+  document.body.appendChild(d); d.querySelector('[data-ns-msg]').textContent = msg || '';
+  d.querySelector('[data-ns-ok]').onclick = () => d.remove();
 }
 /** Lưu vào hộp thư rồi gửi. Trả về true nếu máy chủ đã nhận. */
 async function mindSend(it){
@@ -8271,6 +8281,7 @@ async function mindSend(it){
   OBXBUSY[it.rid] = 1;
   try {
     const x = await mindDeliver(it);
+    if (x && x.noSpeech){ noSpeechNotice(x.msg); return false; }
     if (it.fn === 'submitRun'){ RUNS = null; RUNB = {}; loadQuota(true); toast(x.again ? '✅ Bài chạy bộ đã được nhận' : x.pending ? '⏳ Đã gửi ảnh chạy bộ, đang chờ kiểm tra' : x.rejected ? '⛔ ' + x.msg : '✅ Đã gửi bài chạy bộ', 4000); return true; }
     MIND = x.data; mindAutoTick(); loadQuota(true); MYEST = 0;   // 18/11 (U2): nộp xong tự về Hôm nay
     if (it.fn === 'listenSubmit'){ toast(x.st === 'Đạt' ? '✅ Đạt! Đã nghe đủ 10 phút' : x.st === 'Chờ duyệt tay' ? '⏳ Đã nhận, chờ quản lý duyệt' : '❌ Chưa đạt: ' + String(x.note || '').split(' · ')[0], 5000); return true; }
