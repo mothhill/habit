@@ -1050,6 +1050,38 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 .ta-note .luc{border-radius:20px;max-width:420px}
 .ta-strip small{white-space:normal;overflow-wrap:anywhere}
 </style>
+<style id="dhcss">
+/* 08/12/2026 – người đồng hành */
+[data-card="30"] .ic{position:relative}
+.dhdot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff5a5a;border:2px solid var(--card)}
+.dhbox{background:var(--bg);border-radius:14px;padding:12px;margin-top:10px}
+.dhbox h4{margin:0 0 6px;font-size:14px;color:var(--ink)}
+.dhbd{display:flex;gap:10px;align-items:center}
+.dhav{width:40px;height:40px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:800;flex:none}
+.dhst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}
+.dhst div{background:var(--card);border-radius:10px;padding:6px 2px;font-size:12px;color:var(--muted)}
+.dhst b{display:block;font-size:16px;color:var(--ink)}
+.dhtwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dhtwo .dhbox{margin:0;font-size:13px}
+.dhmsg{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--card);margin-top:6px;overflow-wrap:anywhere}
+.dhmsg.me{background:var(--primary-soft);margin-left:28px}
+.dhrow{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.dhrow input,.dhbox textarea{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:var(--card);color:var(--ink);outline:none}
+.dhbox textarea{width:100%;box-sizing:border-box;resize:vertical}
+.dhemo{font-size:18px;border:1px solid var(--line);border-radius:10px;padding:3px 8px;background:transparent}
+.dhemo.on,.dhseg button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.dhseg{display:flex;gap:6px;margin-top:8px}.dhseg button{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:13px;font-weight:700;color:var(--ink);background:transparent}
+.dhln{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px}
+.dhln span{flex:1;font-size:14px}
+.dhs{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--line);color:var(--muted);flex:none}
+.dhs.s1{border-color:var(--mint);color:var(--mint)}.dhs.s2{border-color:#C4502A;color:#C4502A}.dhs.s3{border-color:var(--gold);color:var(--gold)}
+.dhp{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dhp:last-child{border-bottom:0}.dhp>div:nth-child(2){flex:1;min-width:0;font-size:14px}.dhp small{color:var(--muted)}
+.dhtag{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--line);color:var(--muted);white-space:nowrap}
+.dhban{margin-top:12px;background:var(--lav-soft);border-radius:14px;padding:12px;font-size:14px}
+.dhban .dhrow{margin-top:8px}
+.dhold summary{font-size:13px;color:var(--muted);cursor:pointer;margin-top:10px}
+</style>
 </head>
 <body>
 <canvas id="fx"></canvas>
@@ -1061,7 +1093,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.140';
+const APP_VER = 'v19.11.141';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* v19.11.132 (25/11): tự kiểm bản mới qua version.json. Máy chạy bản cũ (STALE) KHÔNG gửi lệnh ghi (saveRow: META/XP/phạt/Tà tu) cho tới khi tải lại; ghi tạm ở WAL, tải lại xong gửi bằng mã mới. */
@@ -2200,7 +2232,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxbxFDzYyGOJgo0GUbq0AKD
 /* Dùng chung: trong Apps Script chạy google.script.run, trên GitHub Pages gọi fetch tới API_URL. */
 /* v14.11.93: chuyển hẳn sang Supabase (Apps Script đã khoá). Mọi hàm gọi Supabase. */
 const SB_URL = 'https://iaekdnrblvatqmldnjyi.supabase.co/functions/v1/api';
-const SB_FNS = {taTuSave:1, taTuMine:1, getMembers:1, login:1, logout:1, getData:1, getBoard:1, saveRow:1, adminOverview:1, getProfile:1, addMember:1, resetPin:1, setUnlockAll:1, setBirthday:1, lineLog:1, lineStats:1, badgeReplayAll:1, gymSave:1, gymMine:1, gymBoard:1, submitRun:1, myRuns:1, cancelRun:1, runOcr:1, appealRun:1, reviewAppeal:1, reviewFlag:1, ackRunNews:1, queueTick:1, runBoard:1, runRecords:1, runChamps:1, teamGrid:1, runAdminData:1, saveRunMap:1, saveStravaName:1, runResync:1, saveRunSettings:1, mindSubmit:1, mindMine:1, listenCheck:1, listenSubmit:1, mindSetBook:1, mindQueueInfo:1, mindRetryNow:1, mindManual:1, mindManualBulk:1, quotaMine:1, quotaBoard:1, badgeStats:1, workMine:1, workRemove:1, workRemoveFor:1, workUploadStart:1, workSubmit:1, workList:1, workDetail:1, workSetTier:1, workTierLog:1, workMembers:1, reportInfo:1, reportStart:1, reportMine:1, reportSaveDraft:1, reportPaste:1, reportDropPaste:1, reportSubmit:1, reportList:1, reportDetail:1, reportReview:1, reportAck:1, reportPriDone:1, reportBook:1, reportBookRead:1, reportBoard:1, reportImgAdd:1, reportImgDrop:1, reportFbImgAdd:1, reportImage:1};
+const SB_FNS = {taTuSave:1, taTuMine:1, getMembers:1, login:1, logout:1, getData:1, getBoard:1, saveRow:1, adminOverview:1, getProfile:1, addMember:1, resetPin:1, setUnlockAll:1, setBirthday:1, lineLog:1, lineStats:1, badgeReplayAll:1, gymSave:1, gymMine:1, gymBoard:1, submitRun:1, myRuns:1, cancelRun:1, runOcr:1, appealRun:1, reviewAppeal:1, reviewFlag:1, ackRunNews:1, queueTick:1, runBoard:1, runRecords:1, runChamps:1, teamGrid:1, runAdminData:1, saveRunMap:1, saveStravaName:1, runResync:1, saveRunSettings:1, mindSubmit:1, mindMine:1, listenCheck:1, listenSubmit:1, mindSetBook:1, mindQueueInfo:1, mindRetryNow:1, mindManual:1, mindManualBulk:1, quotaMine:1, quotaBoard:1, badgeStats:1, workMine:1, workRemove:1, workRemoveFor:1, workUploadStart:1, workSubmit:1, workList:1, workDetail:1, workSetTier:1, workTierLog:1, workMembers:1, reportInfo:1, reportStart:1, reportMine:1, reportSaveDraft:1, reportPaste:1, reportDropPaste:1, reportSubmit:1, reportList:1, reportDetail:1, reportReview:1, reportAck:1, reportPriDone:1, reportBook:1, reportBookRead:1, reportBoard:1, reportImgAdd:1, reportImgDrop:1, reportFbImgAdd:1, reportImage:1, dhGet:1, dhMoi:1, dhTraLoi:1, dhHuyMoi:1, dhDung:1, dhGhi:1};
 const SB_ON = true;
 try { localStorage.removeItem('rh_sb'); } catch(e){}
 function call(fn, ...args){
@@ -2288,6 +2320,7 @@ async function loadData(pre){
   setTimeout(() => { if (D && !boardBusy && !boardAt) loadBoard(); }, cached ? 8000 : 1500);   // bảng xếp hạng nay đi kèm getData; chỉ gọi riêng nếu chưa có
   setTimeout(() => { if (ME && ME.work) rpInit(); }, 2500);
   setTimeout(qTick, 4000);
+  setTimeout(() => { try { dhLoad(true); } catch(e){} }, 1800);   // 08/12: người đồng hành (lỗi mạng không chặn app)
 }
 /* Việc nền (chấm bài chờ…): gọi ngầm, không ai chờ; máy chủ tự giới hạn 1 lượt / 5 phút cho cả trung tâm. */
 let qTickAt = 0;
@@ -2323,7 +2356,7 @@ function buildData(d, noAF, keepVi){
       D.entries['E:'+c+':'+pk] = {c: e.c || [], n: e.n || '', m: e.m || 0, z: e.z || 0, s: e.s || {}, t: e.t || null};
     });
   });
-  prep(noAF);
+  prep(noAF); try { dhApplyDong(); } catch(e){}
   if (keepVi != null && keepVi >= 0 && keepVi <= Math.max(T,0)) vi = keepVi;
   render();
   if (AUTOFZ) toast(`🧊 Bạn lỡ nhịp nên app đã tự dùng ${AUTOFZ} thẻ giữ lửa để giữ chuỗi.`);
@@ -2469,7 +2502,7 @@ function statsNow(){
   WEEKLY.forEach(h => { for (let w = 0; w <= weekOf(Math.max(T,0)) && !PRACTICE; w++) if (D.weeks[w] >= wk && activeWeek(h,w) && D.weekly[h.code][w]) xw += XP_WEEKLY*taMW(w); });
   if (s.bset && D.meta.bdg) s.bset.forEach(id => { const d = D.meta.bdg[id]; if (d && d >= wk) xw += BMAP[id].xp; });
   if (!PRACTICE){ const sm = subMap(), pm = penMap(); for (let i = 0; i <= T; i++){ if (D.days[i] < wk) continue; xw += (sm[D.days[i]] || 0) - (pm.by[i] || 0); } xw = Math.max(0, xw); }
-  return {day: PRACTICE ? 0 : T+1, xp: s.xp, level: levelOf(s.xp)+1, cur: s.cur, best: s.best, p7: PRACTICE ? 0 : (rangePct(Math.max(0,T-6), T) || 0), week: wk, xpWeek: xw, freeze: Object.keys(D.frz).filter(k => D.frz[k]).length, sum: JSON.stringify(profSum())};
+  return {day: PRACTICE ? 0 : T+1, xp: s.xp, level: levelOf(s.xp)+1, cur: s.cur, best: s.best, p7: PRACTICE ? 0 : (rangePct(Math.max(0,T-6), T) || 0), week: wk, xpWeek: xw, goc: JSON.stringify(gocMap()), freeze: Object.keys(D.frz).filter(k => D.frz[k]).length, sum: JSON.stringify(profSum())};
 }
 function profSum(){
   const d = [], h = {};
@@ -2530,7 +2563,7 @@ function habitStreak(h){ const c0 = h.code; let n = 0, miss = 0;   // lỡ tối
 /* Ngày đã hết hạn bổ sung thì mới tính là lỡ (trừ XP) */
 const dayFinal = i => i < T - 1 || (i === T - 1 && !(new Date().getHours() < EDIT_NOON && ymd(new Date()) === D.today));
 /** Trừ XP khi lỡ việc: chỉ việc đang có chuỗi; lỡ ngày 1-3 liên tiếp trừ, ngày thứ 4 đứt chuỗi và không trừ nữa. by[i] = XP trừ tính vào ngày i */
-function penMap(){
+function penMap(base){
   const by = new Array(Math.max(D.days.length,1)).fill(0); let total = 0;
   if (!D || T < 0 || PRACTICE) return {by, total};
   const add = (i, v) => { by[Math.min(i, by.length-1)] += v; total += v; };
@@ -2551,17 +2584,18 @@ function penMap(){
       if (okS(i)){ alive = true; miss = 0; continue; }
       if (!st.total || isLazy(i) || !dayFinal(i) || !alive || taIn(i)) continue;
       miss++; if (miss <= MISS_MAX) add(i, PEN_DAY); else alive = false; } }
-  taPenAdd(add);
+  if (!base){ taPenAdd(add); dhPenAdd(add); }   // 08/12: XP đồng hành (bạn bị trừ)
   return {by, total};
 }
 /** +10 XP mỗi loại nộp bài mỗi ngày: chạy bộ, đọc sách, cam kết (từ máy chủ, lưu trong BSTAT) và giấc ngủ (giờ ngủ + giờ thức) */
-function subMap(){
+function subMap(base){
   const m = {}, put = d => { if (d) m[d] = (m[d] || 0) + XP_SUB; };
   if (!D || PRACTICE) return m;
   const bs = (typeof BSTAT !== 'undefined' && BSTAT) || {};
   [ (bs.runs || []).map(r => r.d), bs.wd || [], bs.rd || [], bs.ckd || [] ].forEach(a => { const seen = new Set(a); seen.forEach(put); });
   const sl = D.meta.sleep || {}; Object.keys(sl).forEach(d => { const v = sl[d]; if (v && v[0] && v[1]) put(d); });
-  if (taCalc().per.length){ Object.keys(m).forEach(d => { if (taIn(D.days.indexOf(d))) m[d] *= 3; }); taSubAdd(m); }
+  if (!base && taCalc().per.length){ Object.keys(m).forEach(d => { if (taIn(D.days.indexOf(d))) m[d] *= 3; }); taSubAdd(m); }
+  if (!base) dhSubAdd(m);   // 08/12: XP đồng hành (bạn tick)
   return m;
 }
 const subTotal = (sm, upto) => D.days.reduce((a, d, i) => a + (i <= upto ? (sm[d] || 0) : 0), 0);
@@ -2910,6 +2944,7 @@ function satisfied0(c,i){
 }
 function progressTxt(c,i){ return atDay(i, () => progressTxt0(c,i)); }
 function progressTxt0(c,i){
+  if (c === '30'){ const t = dhProg(i); if (t) return t; }
   const s = spec(c), k = kindOf(c), e = peek(c, pkey(c,i));
   if (k === 'auto') return '';
   if (k === 'tool') return (tickArr(c) || [])[tidx(c,i)] ? '✓ Đã đạt' : 'Hôm nay chưa làm';
@@ -2930,6 +2965,7 @@ function ruleOf(c){
   return planLines(c).length ? 'Đạt khi ✓ ít nhất 2/3 số dòng (dòng ○ không tính).' : 'Viết cách rèn, mỗi dòng một việc, rồi chấm ✓ ✕ ○ cho từng việc.';
 }
 function subline(c){
+  if (c === '30'){ const t = dhSub(); if (t) return t; }
   const s = spec(c), k = kindOf(c);
   if (k === 'auto') return 'Tự đạt khi hôm nay bạn đã tick ít nhất 1 thói quen khác';
   if (k === 'tool') return s.act || '';
@@ -2957,6 +2993,7 @@ function render(){ if (typeof loadBS === 'function') loadBS(); if (typeof bdAsk 
   if (tab === 'rank' && !BOARD) loadBoard();
   if (tab === 'admin' && !ADMIN) loadAdmin();
   if (tab === 'work') workInit();
+  try { dhAfter(); } catch(e){}
 }
 function tabBtns(mobile){
   const t = [['overview','🏠','Tổng quan'],['today','✅','Hôm nay'],['health','💚','Sức khỏe'],['mind','🧠','Tâm Trí'],['pet','🏆','Thành tích'],['rank','🥇','Xếp hạng']];   // v18.11.110: Tổng quan là màn mở đầu   // Thành tích = Thú cưng (pet) · Huy hiệu (badge) · Cá nhân (prog) · Xếp hạng (rank)
@@ -3195,6 +3232,183 @@ function sleepAuto(){ const k = sleepGoalCheck(); if (k && k.ok && toolTick('06'
 
 /* ---- Thẻ thói quen ---- */
 const MINI = {'02':'Đọc 1 mục tiêu','25':'Tránh được 1 việc','06':'Lên giường trước 0h','04':'Đi bộ 10 phút','07':'1 việc nhỏ 5 phút cho mục tiêu','03':'Đọc 2 trang hoặc nghe 5 phút','13':'Đọc 7 điều cam kết','15':'Tập trung 10 phút','16':'Nhìn lại 1 mục tiêu','08':'Ghi 1 khoản chi','28':'Nói 1 điều biết ơn','30':'Nhắn bạn đồng hành 1 câu','26':'Hỏi 1 câu','29':'Giữ 1 ranh giới','10':'Hít thở 3 lần khi bực','09':'Chuyển 1% tiết kiệm','27':'Cảm ơn 1 đồng nghiệp','23':'Xin 1 góp ý ngắn','22':'Làm 1 việc nhỏ mình ngại','20':'Học 10 phút kỹ năng mới','24':'Nêu 1 đề nghị nhỏ','14':'Nhắn hỏi cố vấn 1 câu','19':'Làm thêm 1 việc nhỏ','05':'Nhắn hỏi thăm 1 người'};
+/* ================== 08/12/2026: Người đồng hành (thói quen 30) – ghép đôi, XP chung ================== */
+var DH = null, DHAT = 0, DHBUSY = false, DHERR = '', DHG = null;
+var DHF = {goal:null, msg:'', emo:0, cim:null, cit:null, to:'', inv:'', stop:0, focus:0, busy:0, q:''};
+const DH_EMO = ['', '👏', '💪', '❤️'];
+const vnDate = iso => { const t = Date.parse(iso); return isNaN(t) ? String(iso || '').slice(0,10) : new Date(t + 7*36e5).toISOString().slice(0,10); };
+const dhKey = p => p + (ME ? ME.id : '');
+const dhInit = n => String(n || '?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+/* Bảng điểm gốc của bạn (cộng dồn trong máy, đề phòng cặp đã kết thúc không còn trong dhGet): {ngày:[cộng,trừ]} */
+function dhGc(){ if (DHG) return DHG; try { DHG = JSON.parse(LS.get(dhKey('rh_dhg_')) || 'null'); } catch(e){ DHG = null; } if (!DHG || !DHG.d) DHG = {d:{}, ban:''}; return DHG; }
+function dhGocTake(){
+  if (!DH) return; const G = dhGc(), cu = DH.gocCu;
+  if (cu && typeof cu === 'object'){ Object.keys(cu).forEach(d => { const v = cu[d]; if (Array.isArray(v)) G.d[d] = [+v[0] || 0, +v[1] || 0]; }); LS.set(dhKey('rh_dhg_'), JSON.stringify(G)); }   // cặp đã kết thúc: máy chủ là nguồn chính; bộ nhớ máy chỉ dự phòng, cùng khoá ngày nên không cộng trùng
+  const c = DH.cap; if (!c) return; const lo = c.nhan ? vnDate(c.nhan) : '0000-00-00', hi = c.dung ? vnDate(c.dung) : '9999-12-31';
+  Object.keys(G.d).forEach(d => { if (d >= lo && d <= hi) delete G.d[d]; });
+  const gb = DH.gocBan || {}; Object.keys(gb).forEach(d => { const v = gb[d]; if (d >= lo && d <= hi && Array.isArray(v)) G.d[d] = [+v[0] || 0, +v[1] || 0]; });
+  G.ban = (c.ban && c.ban.name) || G.ban; LS.set(dhKey('rh_dhg_'), JSON.stringify(G)); }
+const dhNet = d => { const v = dhGc().d[d]; return v ? Math.round(0.5*v[0]) - v[1] : 0; };   // 50% phần cộng của bạn − 100% phần trừ của bạn, làm tròn từng ngày
+function dhSubAdd(m){ if (!D || !ME) return; Object.keys(dhGc().d).forEach(d => { const i = D.days.indexOf(d); if (i < 0 || i > T) return; const v = dhNet(d); if (v > 0) m[d] = (m[d] || 0) + v; }); }
+function dhPenAdd(add){ if (!D || !ME) return; Object.keys(dhGc().d).forEach(d => { const i = D.days.indexOf(d); if (i < 0 || i > T) return; const v = dhNet(d); if (v < 0) add(i, -v); }); }
+function dhTotals(from){ const r = {pos:0, neg:0}; if (!D || !ME || PRACTICE) return r; Object.keys(dhGc().d).forEach(d => { const i = D.days.indexOf(d); if (i < 0 || i > T || (from && d < from)) return; const v = dhNet(d); if (v > 0) r.pos += v; else r.neg -= v; }); return r; }
+/* Điểm gốc của MÌNH từng ngày (không hệ số tà tu, không XP đồng hành) gửi lên máy chủ: {ngày:[cộng,trừ]} */
+function gocMap(){
+  const o = {}; if (!D || PRACTICE || T < 0) return o;
+  const sm = subMap(true), pm = penMap(true);
+  for (let i = 0; i <= T; i++){ const ds = D.days[i], st = dayStat(i); let c = 0;
+    if (!isLazy(i)) c += st.done*XP_DAILY + (st.total && st.done === st.total ? XP_PERFECT : 0);
+    if (i === wkB(weekOf(i))) WEEKLY.forEach(h => { const w = weekOf(i); if (activeWeek(h, w) && D.weekly[h.code][w]) c += XP_WEEKLY; });
+    c += sm[ds] || 0; const t = pm.by[i] || 0;
+    if (c || t) o[ds] = [c, t]; }
+  return o; }
+function dhRuleTxt(){ const t = dhTotals(); return `🤝 Đồng hành: bạn đồng hành tick thì mình +50% điểm gốc của bạn, bạn quên thì mình -100% khoản bạn bị trừ (không tính huy hiệu, Thiên kiếp, tẩu hỏa). Tới nay: +${t.pos} / -${t.neg} XP.<br>`; }
+
+const dhWk = i => D.weeks[weekOf(i)];
+const dhPairNow = () => !!(DH && DH.cap && !DH.cap.dung);
+const dhPairAt = wk => !!(DH && DH.cap && wk && (wk === DH.wk || wk === DH.wkTruoc));
+const dhCanW = wk => !!(DH && DH.cap && !DH.cap.dung && wk && (wk === DH.wk || wk === DH.wkTruoc));
+function dhApplyDong(){
+  if (!DH || !DH.cap || !D || PRACTICE || !D.weekly['30']) return;
+  const dg = DH.dong || {};
+  Object.keys(dg).forEach(wk => { const a = dg[wk], idx = D.weeks.indexOf(wk); if (idx < 0 || !Array.isArray(a) || a.length !== 3) return;
+    const e = ent('30', wk), nw = a.map(v => v | 0), av = nw.filter(v => v !== 3).length, ok = nw.filter(v => v === 1).length, d = av > 0 && ok >= Math.ceil(av*2/3 - 1e-9) ? 1 : 0;
+    if (JSON.stringify((e.c || []).slice(0,3).map(v => v | 0)) === JSON.stringify(nw) && (D.weekly['30'][idx] ? 1 : 0) === d && (e.c || []).length === 3 && !e.m) return;
+    e.c = nw; e.m = 0; D.weekly['30'][idx] = d; markDirty('W:' + wk); });
+}
+function dhTake(r){ if (!r || typeof r !== 'object') return; DH = r; DHAT = Date.now(); DHERR = ''; try { dhGocTake(); dhApplyDong(); } catch(e){} }
+function dhRefresh(){ if (!D) return; const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; try { render(); } catch(e){} }
+async function dhLoad(force){
+  if (!TOKEN || !D || !ME || PRACTICE || DHBUSY) return; if (!force && DH && Date.now() - DHAT < 120000) return;
+  DHBUSY = true;
+  try { dhTake(await call('dhGet', TOKEN)); }
+  catch(e){ DHERR = (e && e.message) || 'Lỗi mạng'; DHAT = Date.now() - 90000; }   // lỗi mạng/máy chủ chưa có lệnh: không chặn app, thử lại sau ~30 giây
+  finally { DHBUSY = false; }
+  dhRefresh();
+}
+async function dhDo(fn, args, okMsg){
+  if (DHF.busy) return false; DHF.busy = 1; let ok = false;
+  try { const r = await call(fn, TOKEN, ...args); ok = true;
+    if (r && typeof r === 'object' && 'wk' in r && 'cap' in r) dhTake(r); else { DHBUSY = false; await dhLoad(true); }
+    if (okMsg) toast(okMsg); }
+  catch(e){ if (isAuthErr(e)){ dropToken(); showLogin('Phiên đăng nhập đã hết, hãy đăng nhập lại.'); return false; } toast('⚠️ ' + ((e && e.message) || 'Lỗi mạng'), 4200); }
+  finally { DHF.busy = 0; if (D) render(); }
+  return ok; }
+
+/* --- lưu trạng thái đã xem/để sau (trên máy) --- */
+const dhLsGet = (p, d) => { try { return JSON.parse(LS.get(dhKey(p)) || 'null') || d; } catch(e){ return d; } };
+const dhLsSet = (p, v) => LS.set(dhKey(p), JSON.stringify(v));
+function dhNewMsgs(){ if (!DH || !DH.cap || !ME) return []; const seen = +dhLsGet('rh_dhs_', 0) || 0, L = ((DH.viec || {})[DH.wk] || {}).nhan || [];
+  return L.filter(m => m.ai !== ME.id && Date.parse(m.luc) > seen).sort((a,b) => Date.parse(a.luc) - Date.parse(b.luc)); }
+const dhLate = () => dhLsGet('rh_dhl_', []);
+const dhDot = () => (DH && !PRACTICE && ((DH.moiDen || []).length || dhNewMsgs().length)) ? '<span class="dhdot"></span>' : '';
+const dhDS = wk => (DH && DH.dong && DH.dong[wk]) || [0,0,0];
+function dhSub(){
+  if (!DH || !D || PRACTICE) return ''; const wk = dhWk(vi);
+  if (DH.cap && dhPairAt(wk)){ const ds = dhDS(wk); return `🤝 Cùng ${DH.cap.ban && DH.cap.ban.name || 'bạn'} · tuần này ${ds.filter(v => v === 1).length}/3` + (+DH.chuoiCap > 0 ? ` · 🔥 ${DH.chuoiCap} tuần` : '') + (DH.cap.dung ? ' · đã dừng' : ''); }
+  if (!DH.cap && wk === DH.wk) return 'Chưa có bạn đồng hành' + ((DH.moiDen || []).length ? ` · ${DH.moiDen.length} lời mời` : '');
+  return ''; }
+function dhProg(i){
+  if (!DH || !DH.cap || !D || PRACTICE) return ''; const wk = dhWk(i); if (!dhPairAt(wk)) return ''; const ds = dhDS(wk), n2 = ds.filter(v => v === 2).length, n3 = ds.filter(v => v === 3).length;
+  return `✓ ${ds.filter(v => v === 1).length}/3` + (n2 ? ` · ✕ ${n2}` : '') + (n3 ? ` · ○ ${n3}` : ''); }
+
+/* --- khung mở --- */
+function dhPanel(){
+  if (!D || PRACTICE) return {full:false, html:''}; const wk = dhWk(vi);
+  if (DH && DH.cap && dhPairAt(wk)) return {full:true, html:dhPanelPair(wk)};
+  if (wk === D.weeks[weekOf(Math.max(T,0))] && !(DH && DH.cap)) return {full:false, html:dhFind()};
+  return {full:false, html:''}; }
+const dhSegBtn = (n, t, cur) => `<button class="${cur === n ? 'on' : ''}" data-dh="cim" data-n="${n}">${t}</button>`;
+function dhPanelPair(wk){
+  const cap = DH.cap, b = cap.ban || {}, v = (DH.viec || {})[wk] || {}, toi = v.toi || {}, ban = v.ban || {}, ds = dhDS(wk), canW = dhCanW(wk), bt = DH.banTuan || {};
+  const open5 = dhCanW(wk) && (wk === DH.wkTruoc || (+DH.ngayTrongTuan >= 5 && wk === DH.wk)), li = wk === D.weeks[weekOf(T)] ? '' : '';
+  const bi = D.weeks.indexOf(wk), han = addDays(D.days[wkB(bi)], 1), ngay5 = addDays(wk, 4);
+  const goal = DHF.goal != null ? DHF.goal : (toi.muc_tieu && toi.muc_tieu.noi_dung || '');
+  const cim = DHF.cim != null ? DHF.cim : (toi.checkin ? toi.checkin.muc : null), cit = DHF.cit != null ? DHF.cit : (toi.checkin && toi.checkin.noi_dung || '');
+  const msgs = (v.nhan || []).slice().sort((a,c) => Date.parse(a.luc) - Date.parse(c.luc)).slice(-8);
+  const mon = D.days[T], tTot = dhTotals(wk), todayV = dhNet(mon), fm = n => (n > 0 ? '+' : '') + n;
+  let h = `<div class="dhbox"><div class="dhbd"><div class="dhav">${esc(dhInit(b.name))}</div><div><b>${esc(b.name || 'Bạn đồng hành')}</b>${b.dept ? ' · ' + esc(b.dept) : ''}<br><small class="muted">Đồng hành từ ${dm(vnDate(cap.nhan))}${+DH.chuoiCap > 0 ? ' · 🔥 ' + DH.chuoiCap + ' tuần cùng đạt' : ''}${cap.dung ? ' · đã dừng ngày ' + dm(vnDate(cap.dung)) : ''}</small></div></div>`
+    + (() => { const c = [[Math.round((+bt.p7 || 0)*100) + '%', 'thói quen 7 ngày'], [+bt.cur || 0, 'chuỗi ngày'], [+bt.xpWeek || 0, 'XP tuần']];
+        [['run', 'buổi chạy bộ'], ['read', 'buổi đọc sách'], ['ck', 'buổi cam kết']].forEach(([k, l]) => { if (bt[k] != null && bt[k] !== '') c.push([+bt[k] || 0, l]); });
+        return `<div class="dhst" style="grid-template-columns:repeat(${c.length > 4 ? 3 : c.length},1fr)">${c.map(x => `<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>`; })()
+    + `<div class="rule">🤝 Từ ${esc(b.name || 'bạn')}: hôm nay ${fm(todayV)} XP · tuần này +${tTot.pos} / -${tTot.neg} (ngày gần nhất là tạm tính đến hết hạn bù).</div></div>`;
+  h += `<div class="dhtwo"><div class="dhbox"><h4>Mục tiêu tuần của tôi</h4>${canW ? `<textarea rows="3" data-dhin="goal" placeholder="Mỗi dòng một mục tiêu (ít nhất 10 chữ)…">${esc(goal)}</textarea><div class="dhrow"><button class="btn" data-dh="goal" data-wk="${wk}">${toi.muc_tieu ? 'Cập nhật' : 'Lưu mục tiêu'}</button></div>` : `<div>${toi.muc_tieu ? esc(toi.muc_tieu.noi_dung).replace(/\n/g,'<br>') : '<span class="muted">Chưa ghi</span>'}</div>`}</div>`
+    + `<div class="dhbox"><h4>Mục tiêu tuần của ${esc(b.name || 'bạn')}</h4><div>${ban.muc_tieu ? esc(ban.muc_tieu.noi_dung).replace(/\n/g,'<br>') : '<span class="muted">Bạn chưa ghi</span>'}</div></div></div>`;
+  h += `<div class="dhbox"><h4>💬 Lời nhắn</h4>${msgs.length ? msgs.map(m => `<div class="dhmsg ${m.ai === ME.id ? 'me' : ''}"><b>${m.ai === ME.id ? 'Tôi' : esc(b.name || 'Bạn')}:</b> ${esc(m.noi_dung)}${DH_EMO[m.muc | 0] ? ' ' + DH_EMO[m.muc | 0] : ''}</div>`).join('') : '<div class="rule">Chưa có lời nhắn nào tuần này.</div>'}`
+    + (canW ? `<div class="dhrow"><input id="dhmsg" type="text" maxlength="300" data-dhin="msg" data-wk="${wk}" value="${esc(DHF.msg)}" placeholder="Nhắn 1 câu cho ${esc(b.name || 'bạn')}…">${[1,2,3].map(n => `<button class="dhemo ${DHF.emo === n ? 'on' : ''}" data-dh="emo" data-n="${n}">${DH_EMO[n]}</button>`).join('')}<button class="btn" data-dh="msg" data-wk="${wk}">Gửi</button></div>` : '') + `</div>`;
+  h += `<div class="dhbox"><h4>✅ Check-in cuối tuần <span class="muted" style="font-weight:400">(mở từ ${dm(ngay5)}, hạn hết ${dm(han)})</span></h4>`
+    + (open5 ? `<div class="dhseg">${dhSegBtn(2, 'Đủ mục tiêu', cim)}${dhSegBtn(1, 'Một phần', cim)}${dhSegBtn(0, 'Chưa', cim)}</div><div class="dhrow"><input type="text" maxlength="300" data-dhin="cit" value="${esc(cit)}" placeholder="Tuần này mình…"><button class="btn" data-dh="ci" data-wk="${wk}">${toi.checkin ? 'Cập nhật' : 'Check-in'}</button></div>`
+      : toi.checkin ? `<div>${['Chưa đạt mục tiêu', 'Một phần mục tiêu', 'Đủ mục tiêu'][toi.checkin.muc | 0] || ''} · ${esc(toi.checkin.noi_dung)}</div>` : `<div class="rule">Chưa đến ngày check-in.</div>`) + `</div>`;
+  h += `<h4 style="margin-top:12px">Tuần này mình đã làm <span class="muted" style="font-weight:400">🔒 tự chấm theo việc thật</span></h4>`
+    + ['Cùng bạn đồng hành đặt mục tiêu tuần', 'Chia sẻ tiến độ / cổ vũ bạn', 'Check-in cuối tuần'].map((t,j) => `<div class="dhln"><span>${t}</span><div class="dhs s${ds[j] | 0}">${['…','✓','✕','○'][ds[j] | 0]}</div></div>`).join('')
+    + `<div class="rule">🎯 Đạt khi ✓ ít nhất 2/3 số dòng (dòng ○ không tính). Mỗi dòng chỉ tính việc của chính mình, không điền thay nhau.</div>`;
+  const old = planLines('30'); if (old.length) h += `<details class="dhold"><summary>Cách của tôi (cũ, chỉ để xem)</summary><div class="rule">${old.map(esc).join('<br>')}</div></details>`;
+  if (canW) h += `<div style="text-align:right;margin-top:10px"><button class="btn ghost" style="font-size:12px" data-dh="stop">${DHF.stop ? 'Bấm lần nữa để dừng' : 'Dừng đồng hành'}</button></div>`;
+  return h;
+}
+function dhFind(){
+  if (!DH) return `<div class="dhbox"><h4>🔍 Tìm bạn đồng hành</h4><div class="rule">${DHERR ? 'Chưa kết nối được máy chủ. <button class="lnk" data-dh="reload">Thử lại</button>' : 'Đang tải…'}</div></div>`;
+  const den = DH.moiDen || [], di = DH.moiDi || [], inv = new Set(di.map(m => m.toi && m.toi.id));
+  let h = '';
+  den.forEach(m => { h += `<div class="dhbox"><b>🤝 ${esc(m.tu && m.tu.name)}</b> mời bạn làm bạn đồng hành${m.loi_moi ? `:<br>“${esc(m.loi_moi)}”` : '.'}<div class="dhrow"><button class="btn" data-dh="accept" data-id="${m.id}">Đồng ý</button><button class="btn ghost" data-dh="decline" data-id="${m.id}">Từ chối</button></div></div>`; });
+  const sel = DHF.to && (DH.nguoi || []).find(p => p.id === DHF.to);
+  h += `<div class="dhbox"><h4>🔍 Tìm bạn đồng hành</h4>`;
+  if (di.length) h += di.map(m => `<div class="dhp"><div class="dhav">${esc(dhInit(m.toi && m.toi.name))}</div><div>Đã mời <b>${esc(m.toi && m.toi.name)}</b> · ${dm(vnDate(m.tao))}<br><small>đang chờ trả lời</small></div><button class="btn ghost" data-dh="cancel" data-id="${m.id}">Huỷ</button></div>`).join('');
+  if (sel){ h += `<div class="dhbox" style="background:var(--card)"><b>Mời ${esc(sel.name)}</b><textarea rows="2" maxlength="300" data-dhin="inv" placeholder="Một câu mời (ví dụ: Mình cùng giữ nhịp tuần này nhé!)">${esc(DHF.inv)}</textarea><div class="dhrow"><button class="btn" data-dh="invsend">Gửi lời mời</button><button class="btn ghost" data-dh="invcancel">Huỷ</button></div></div>`; }
+  const ppl = (DH.nguoi || []).slice().sort((a,b) => ((b.dept === ME.dept) - (a.dept === ME.dept)) || (a.tt === 'co_cap') - (b.tt === 'co_cap')).slice(0, 60);
+  h += `<div class="dhrow"><input type="text" data-dhq="1" placeholder="Gõ tên để lọc…"></div><div class="dhlist" style="max-height:260px;overflow:auto">`
+    + ppl.map(p => `<div class="dhp" data-nm="${esc((p.name || '').toLowerCase())}"><div class="dhav">${esc(dhInit(p.name))}</div><div>${esc(p.name)}<br><small>${esc(p.dept || '')}</small></div>${p.tt === 'co_cap' ? '<span class="dhtag">đã có cặp</span>' : inv.has(p.id) ? '<span class="dhtag">đã mời</span>' : `<button class="btn ${p.dept === ME.dept ? '' : 'ghost'}" data-dh="pick" data-id="${esc(p.id)}"${di.length >= 3 ? ' disabled' : ''}>Mời</button>`}</div>`).join('') + `</div>`
+    + `<div class="rule">Mỗi người tối đa 3 lời mời đang chờ, lời mời hết hạn sau 7 ngày. Khi có bạn đồng hành, 3 dòng của thói quen này tự chấm theo việc thật; trong lúc chờ bạn vẫn tự tick như cũ.</div></div>`;
+  return h; }
+
+/* --- banner tab Hôm nay --- */
+function dhBanners(){
+  if (!DH || PRACTICE || T < 0 || vi !== T || !ME) return ''; let h = '';
+  const late = dhLate(); (DH.moiDen || []).filter(m => !late.includes(m.id)).forEach(m => {
+    h += `<div class="dhban">🤝 <b>${esc(m.tu && m.tu.name)}</b> mời bạn làm bạn đồng hành${m.loi_moi ? `:<br>“${esc(m.loi_moi)}”` : '.'}<div class="dhrow"><button class="btn" data-dh="accept" data-id="${m.id}">Đồng ý</button><button class="btn ghost" data-dh="later" data-id="${m.id}">Để sau</button><button class="btn ghost" data-dh="decline" data-id="${m.id}">Từ chối</button></div></div>`; });
+  const cap = DH.cap; if (cap){ const b = cap.ban || {}, nm = esc(b.name || 'bạn'), v = (DH.viec || {})[DH.wk] || {};
+    if (cap.dung && !dhLsGet('rh_dhx_', []).includes(cap.id)) h += `<div class="dhban">🤝 Đồng hành với <b>${nm}</b> đã dừng ngày ${dm(vnDate(cap.dung))}.<div class="dhrow"><button class="btn ghost" data-dh="hide" data-id="${cap.id}">Đã biết</button></div></div>`;
+    if (!cap.dung){
+      const nw = dhNewMsgs(); if (nw.length){ const m = nw[nw.length-1]; h += `<div class="dhban">💬 <b>${nm}</b> nhắn: “${esc(m.noi_dung.length > 90 ? m.noi_dung.slice(0,90) + '…' : m.noi_dung)}”${DH_EMO[m.muc | 0] ? ' ' + DH_EMO[m.muc | 0] : ''}<div class="dhrow"><button class="btn" data-dh="open30">Mở góc đồng hành</button></div></div>`; }
+      if (+DH.ngayTrongTuan >= 5){
+        if (!(v.toi && v.toi.checkin)) h += `<div class="dhban">⏰ Check-in tuần với <b>${nm}</b> đang mở.<div class="dhrow"><button class="btn" data-dh="open30">Check-in ngay</button></div></div>`;
+        if (!(v.ban && v.ban.checkin)) h += `<div class="dhban">🔔 <b>${nm}</b> chưa check-in tuần này – nhắn 1 câu?<div class="dhrow"><button class="btn" data-dh="open30">Nhắn trong app</button><button class="btn ghost" data-dh="zalo">Chép câu nhắn Zalo</button></div></div>`; } } }
+  return h; }
+function dhAfter(){
+  if (DHF.focus){ DHF.focus = 0; const el = document.getElementById('dhmsg'); if (el) try { el.focus(); } catch(e){} }
+  if (DH && DH.cap && tab === 'today' && OPEN.has('30')){ const L = ((DH.viec || {})[DH.wk] || {}).nhan || [], mx = L.filter(m => m.ai !== ME.id).reduce((a, m) => Math.max(a, Date.parse(m.luc) || 0), 0); if (mx > (+dhLsGet('rh_dhs_', 0) || 0)) dhLsSet('rh_dhs_', mx); } }
+
+/* --- thao tác --- */
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-expand="30"]'); if (!t || OPEN.has('30')) return; DHF.focus = (typeof isLazy === 'function' && D && isLazy(vi) && dhPairNow()) ? 1 : 0; dhLoad(false); }, true);
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.dhin) DHF[t.dataset.dhin] = t.value;
+  if (t.dataset.dhq){ const q = t.value.trim().toLowerCase(); document.querySelectorAll('.dhlist .dhp').forEach(r => { r.style.display = !q || (r.dataset.nm || '').includes(q) ? '' : 'none'; }); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'dhmsg'){ e.preventDefault(); const b = document.querySelector('[data-dh="msg"]'); if (b) b.click(); } });
+const dhText = s => String(s || '').trim();
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-dh]'); if (!b || !D) return; const a = b.dataset.dh, wk = b.dataset.wk, id = b.dataset.id, n = b.dataset.n;
+  if (a === 'reload'){ DHBUSY = false; DHERR = ''; dhLoad(true); return; }
+  if (a === 'accept'){ await dhDo('dhTraLoi', [+id, true], '🤝 Đã đồng ý, chúc hai bạn đồng hành vui!'); return; }
+  if (a === 'decline'){ await dhDo('dhTraLoi', [+id, false], 'Đã từ chối lời mời'); return; }
+  if (a === 'later'){ const L = dhLate(); L.push(+id); dhLsSet('rh_dhl_', L); render(); return; }
+  if (a === 'cancel'){ await dhDo('dhHuyMoi', [+id], 'Đã huỷ lời mời'); return; }
+  if (a === 'hide'){ const L = dhLsGet('rh_dhx_', []); L.push(+id); dhLsSet('rh_dhx_', L); render(); return; }
+  if (a === 'pick'){ DHF.to = id; if (!DHF.inv) DHF.inv = 'Mình cùng giữ nhịp tuần này nhé!'; render(); return; }
+  if (a === 'invcancel'){ DHF.to = ''; render(); return; }
+  if (a === 'invsend'){ const tx = dhText(DHF.inv); if (!DHF.to) return; if (tx.length < 3){ toast('Hãy viết một câu mời'); return; } if (await dhDo('dhMoi', [DHF.to, tx], '📨 Đã gửi lời mời')){ DHF.to = ''; DHF.inv = ''; render(); } return; }
+  if (a === 'emo'){ DHF.emo = DHF.emo === +n ? 0 : +n; b.parentNode.querySelectorAll('.dhemo').forEach(x => x.classList.toggle('on', +x.dataset.n === DHF.emo)); return; }
+  if (a === 'cim'){ DHF.cim = +n; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.n === DHF.cim)); return; }
+  if (a === 'goal'){ const v = ((DH.viec || {})[wk] || {}).toi || {}, tx = dhText(DHF.goal != null ? DHF.goal : (v.muc_tieu && v.muc_tieu.noi_dung)); if (tx.length < 10){ toast('Viết ít nhất 10 chữ cho mục tiêu tuần'); return; } if (await dhDo('dhGhi', ['muc_tieu', tx, 0, wk], '🎯 Đã lưu mục tiêu tuần')) { DHF.goal = null; render(); } return; }
+  if (a === 'msg'){ const tx = dhText(DHF.msg); if (tx.length < 10){ toast('Viết ít nhất 10 chữ cho lời nhắn'); return; } if (await dhDo('dhGhi', ['nhan', tx, DHF.emo | 0, wk], '💬 Đã gửi lời nhắn')) { DHF.msg = ''; DHF.emo = 0; render(); } return; }
+  if (a === 'ci'){ const v = ((DH.viec || {})[wk] || {}).toi || {}, m = DHF.cim != null ? DHF.cim : (v.checkin ? v.checkin.muc : null), tx = dhText(DHF.cit != null ? DHF.cit : (v.checkin && v.checkin.noi_dung));
+    if (m == null){ toast('Chọn mức hoàn thành mục tiêu trước'); return; } if (tx.length < 10){ toast('Viết ít nhất 10 chữ: tuần này mình…'); return; }
+    if (await dhDo('dhGhi', ['checkin', tx, m, wk], '✅ Đã check-in tuần')) { DHF.cim = null; DHF.cit = null; render(); } return; }
+  if (a === 'stop'){ if (!DHF.stop){ DHF.stop = 1; render(); return; } DHF.stop = 0; await dhDo('dhDung', [], 'Đã dừng đồng hành (hiệu lực từ ngày mai)'); return; }
+  if (a === 'open30'){ OPEN.add('30'); vi = T; tab = 'today'; render(); setTimeout(() => { const c = document.querySelector('[data-card="30"]'); if (c) c.scrollIntoView({behavior:'smooth', block:'start'}); }, 80); return; }
+  if (a === 'zalo'){ const nm = (DH.cap && DH.cap.ban && DH.cap.ban.name) || 'bạn', tx = `${nm} ơi, tuần này mình check-in đồng hành nhé, bạn ghi vài dòng trong app giúp mình!`;
+    try { await navigator.clipboard.writeText(tx); toast('📋 Đã chép câu nhắn, dán vào Zalo nhé'); } catch(er){ toast(tx, 6000); } return; }
+}, false);
+/* Bản tối thiểu ngày lười (MINI['30']): mở ô nhắn bằng cách bấm thẻ – xem dhAfter / DHF.focus */
+
 function card(h, kind, done, extra){
   const c = h.code, k = kindOf(c), tone = PHASE_TONE[h.phase] || '--primary-soft';
   const hasPanel = k !== 'auto' && k !== 'tool', open = hasPanel && OPEN.has(c), pt = progressTxt(c, vi);
@@ -3203,10 +3417,10 @@ function card(h, kind, done, extra){
   const tags = fz + (extra.isNew ? '<span class="tag new">🌱 Làm quen</span>' : '') + (extra.lock ? `<span class="tag lockt">🔒 ${dm(extra.lock)}</span>` : '');
   return `<div class="habit ${done?'done':''} ${open?'open':''}" data-card="${c}">
     <div class="top" ${hasPanel ? `data-expand="${c}"` : k === 'tool' ? `data-tab="${spec(c).go}"` : `data-tick="${kind}" data-code="${c}"`}>
-      <div class="ic" style="background:var(${tone})">${ICON[c]||'⭐'}</div>
+      <div class="ic" style="background:var(${tone})">${ICON[c]||'⭐'}${c === '30' ? dhDot() : ''}</div>
       <div class="hb">
         <div class="ht"><span class="num">${NO(c)}</span>${esc(h.name)}</div>
-        <div class="ha">${kind === 'daily' && isLazy(vi) && MINI[c] ? '😴 Bản tối thiểu: ' + esc(MINI[c]) : esc(subline(c))}</div>
+        <div class="ha">${(kind === 'daily' || (c === '30' && dhPairNow())) && isLazy(vi) && MINI[c] ? '😴 Bản tối thiểu: ' + esc(MINI[c]) : esc(subline(c))}</div>
         <div class="hmeta">${pt ? `<span class="pill2">${esc(pt)}</span>` : ''}${extra.streak > 1 ? `<span class="hs">🔥 ${extra.streak}</span>` : ''}${tags}</div>
       </div>
       ${hasPanel || k === 'tool' ? `<div class="chk" aria-hidden="true">✓</div>` : `<button class="chk" data-tick="${kind}" data-code="${c}" aria-label="Đánh dấu">✓</button>`}
@@ -3232,6 +3446,7 @@ function itemHtml(c, j, v, e, nb){
 function panel(c){
   const s = spec(c), k = kindOf(c), i = vi, e = peek(c, pkey(c,i)), when = isDailyCode(c) ? 'Hôm nay' : 'Tuần này';
   let x = `<div class="commit">“${esc(COMMIT[c] || '')}”</div>`;
+  if (c === '30'){ const dp = dhPanel(); if (dp.full) return x + dp.html; x += dp.html; }
   if (k === 'check'){
     if (s.list){
       const raw = listRaw(c) || [], items = listItems(c), ro = histDay(c), editing = !ro && (LE.has(c) || (!items.length && listRaw(c) === undefined));
@@ -3366,7 +3581,7 @@ function today(){
   const wAct = wl.filter(h => activeWeek(h,w)), wdone = wAct.filter(h => D.weekly[h.code][w]).length;
   const futHtml = PRACTICE ? `<div class="card prestart" style="margin-top:14px"><div class="muted">🔒 Các thói quen còn lại sẽ mở khi hành trình bắt đầu (${dm(D.days[0])}).</div></div>` : futSection(d);
   const pw = progW(i), wk = isRest(i) ? `<div class="card weekcard"><div class="wkt">💤 Ngày nghỉ</div><div class="muted">Làm thì vẫn được tính, không làm cũng không đứt chuỗi.</div></div>` : WEEKS[pw] ? `<div class="card weekcard"><div class="wkt">Tuần ${pw+1} · ${esc(WEEKS[pw][0])}</div><div class="muted">${esc(WEEKS[pw][1])}</div></div>` : '';
-  return mascotHtml() + mStrip() + mStreak() + (V2 ? mNudges() : '') + installCard() + runNewsCard() + runYestCard() + nav + pv + (V2 ? '' : wk) +
+  return mascotHtml() + mStrip() + mStreak() + (V2 ? mNudges() : '') + dhBanners() + installCard() + runNewsCard() + runYestCard() + nav + pv + (V2 ? '' : wk) +
     (FAM_ON ? `<div class="sec"><h3>Thói quen của tôi</h3><span>Chạm thẻ để điền</span></div>` + familyView(i, w, d, dt, isT, dEd) :
     `<div class="sec"><h3>Thói quen hằng ngày</h3><span>Chạm thẻ để điền</span></div><div class="list two${dEd ? '' : ' ro'}">${dHtml}</div>` +
     (wl.length ? `<div class="sec"><h3>Thói quen của tuần</h3><span>${dm(D.days[wa])} – ${dm(D.days[wb])} · ${wdone}/${wAct.length}</span></div><div class="list two${wEd ? '' : ' ro'}">${wHtml}</div>` : '')) +
@@ -3681,6 +3896,7 @@ function petView(s){
       Lỡ thói quen đang có chuỗi: -${PEN_DAILY} XP/ngày (việc tuần -${PEN_WEEKLY} XP/tuần), lỡ tối đa ${MISS_MAX} lần liên tiếp vẫn giữ chuỗi, lần thứ ${MISS_MAX+1} đứt chuỗi và hết trừ. XP có thể làm tụt cấp.<br>
       Cả ngày làm dưới 2/3 thói quen: -${PEN_DAY} XP/ngày, cũng lỡ tối đa ${MISS_MAX} ngày liên tiếp vẫn giữ chuỗi chung.<br>
       Giữ lửa = làm từ 2/3 thói quen trong ngày.<br>
+      ${dhRuleTxt()}
       😈 Tà tu (cần cấp 5 hoặc chuỗi 21 ngày): thưởng x3, lỡ trừ x6; ngày nào dưới 2/3 thói quen hoặc không có bài nào là tẩu hỏa -1000 XP (ngày 29, 30, 31 nghỉ, không xét). Thiên kiếp mỗi 10 ngày (báo trước 3 ngày): vượt +150/+250/+400, trượt -1000 và tụt 1 tà cấp, trượt 2 kiếp liền là tẩu hỏa. Kiếp thứ 6: chạy 10 km. Trượt -1000.</div></div>`;
 }
 
