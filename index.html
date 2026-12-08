@@ -1122,9 +1122,27 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.146';
+const APP_VER = 'v19.11.147';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
+/* code-sach/1-log-loi: gửi lỗi giao diện về máy chủ (logErr). Tối đa 5 lỗi/phút/máy, cắt độ dài, bỏ trùng; KHÔNG gửi PIN/token/nội dung ghi âm/ảnh; thất bại thì im lặng. */
+(function(){
+  const LIM = 5, WIN = 60000, seen = {};
+  const clean = (v, n) => String(v == null ? '' : v).replace(/data:[^\s'")]{0,40}[^\s'")]*/g, 'data:…').replace(/[A-Za-z0-9+\/_=-]{24,}/g, '…').replace(/\bpin\s*[:=]\s*\S+/gi, 'pin=…').slice(0, n);
+  function send(msg, src, line, col){
+    try {
+      msg = clean(msg, 300); if (!msg || /^script error\.?$/i.test(msg) || /ResizeObserver loop/i.test(msg)) return;
+      const key = msg + '|' + clean(src, 200) + '|' + line; if (seen[key]) return; seen[key] = 1;
+      const now = Date.now(); let q = []; try { q = JSON.parse(localStorage.getItem('rh_errq') || '[]').filter(t => now - t < WIN); } catch(e){}
+      if (q.length >= LIM) return; q.push(now); try { localStorage.setItem('rh_errq', JSON.stringify(q)); } catch(e){}
+      let id = '', tb = ''; try { id = (ME && ME.id) || ''; } catch(e){} try { tb = tab || ''; } catch(e){}
+      const p = {ver: APP_VER, hs: String(id).slice(0, 20), tab: String(tb).slice(0, 20), msg: msg, src: clean(src, 200) + ':' + (line || 0) + ':' + (col || 0), ua: String(navigator.userAgent || '').slice(0, 200), at: new Date().toISOString()};
+      fetch(SB_URL, {method: 'POST', keepalive: true, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn: 'logErr', args: [p]})}).catch(() => {});
+    } catch(e){}
+  }
+  window.addEventListener('error', e => { if (e && e.target && e.target !== window) return; send(e && (e.message || (e.error && e.error.message)), e && e.filename, e && e.lineno, e && e.colno); });
+  window.addEventListener('unhandledrejection', e => { const r = e && e.reason; send('Promise: ' + (r && r.message || r), r && r.stack ? String(r.stack).split('\n')[1] : '', 0, 0); });
+})();
 /* v19.11.132 (25/11): tự kiểm bản mới qua version.json. Máy chạy bản cũ (STALE) KHÔNG gửi lệnh ghi (saveRow: META/XP/phạt/Tà tu) cho tới khi tải lại; ghi tạm ở WAL, tải lại xong gửi bằng mã mới. */
 let STALE = false;
 const verParts = v => String(v || '').replace(/^v/, '').split('.').map(x => parseInt(x, 10) || 0);
@@ -8209,8 +8227,9 @@ function sttStart(r){
   rec.onresult = e => { let live = ''; for (let i = e.resultIndex; i < e.results.length; i++){ const t = String(e.results[i][0].transcript || '').trim(); if (!t) continue;
       if (e.results[i].isFinal){ if (!(r.text || '').endsWith(t)) r.text = ((r.text || '') + ' ' + t).trim(); } else live += (live ? ' ' : '') + t; }
     r.live = live; sttShow(r); };
-  rec.onerror = e => { if (/not-allowed|service-not-allowed|audio-capture|language-not-supported/.test(e.error || '')) r.sttStop = 1; };
-  rec.onend = () => { r.live = ''; if (MREC === r && r.sr === rec && r.mr && !r.sttStop) setTimeout(() => { if (MREC === r && r.sr === rec && r.mr) try { rec.start(); } catch(e){} }, 250); };
+  rec.onerror = e => { r.sttErr = e.error || ''; if (/not-allowed|service-not-allowed|audio-capture|language-not-supported/.test(r.sttErr)) r.sttStop = 1; };
+  rec.onend = () => { if (r.live){ r.text = ((r.text || '') + ' ' + r.live).trim(); r.live = ''; }   // 08/12: Web Speech tự dừng (im lặng/mạng/Android) thì giữ chữ tạm, không bỏ mất
+    if (MREC === r && r.sr === rec && r.mr && !r.sttStop){ const again = (n) => setTimeout(() => { if (!(MREC === r && r.sr === rec && r.mr && !r.sttStop)) return; try { rec.start(); } catch(e){ if (n < 20) again(n + 1); } }, n ? 400 : (r.sttErr === 'no-speech' ? 100 : 250)); r.sttErr = ''; again(0); } };
   try { rec.start(); } catch(e){ r.sr = null; }
 }
 function sttEnd(r){
