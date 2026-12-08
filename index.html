@@ -1061,7 +1061,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.139';
+const APP_VER = 'v19.11.140';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* v19.11.132 (25/11): tự kiểm bản mới qua version.json. Máy chạy bản cũ (STALE) KHÔNG gửi lệnh ghi (saveRow: META/XP/phạt/Tà tu) cho tới khi tải lại; ghi tạm ở WAL, tải lại xong gửi bằng mã mới. */
@@ -3248,7 +3248,8 @@ function panel(c){
     }
     const it = listItems(s.ref || c);
     if (!it.length) x += s.ref ? `<div class="rule">Hãy viết 3 mục tiêu 90 ngày (thói quen ${NO(s.ref)}) trước.</div>` : `<div class="rule">Chưa có mục nào. Khi sẵn sàng, bấm ✏️ Sửa để điền.</div>`;
-    else x += `<div class="row-h"><h4>${esc(s.label)}</h4><span class="leg">✓ Đạt · ✕ Chưa đạt · ○ Chưa có sự kiện</span></div>` + it.map((v,j) => itemHtml(c, j, v, e, 3)).join('');
+    else { const ro = histDay(c), n = it.length, allOn = it.every((_,j) => ((e.c || [])[j] | 0) === 1);
+      x += `<div class="row-h"><h4>${esc(s.label)}</h4><span class="leg">✓ Đạt · ✕ Chưa đạt · ○ Chưa có sự kiện</span></div>` + `${ro || n < 2 ? '' : `<div class="ckall"><button class="btn ghost" data-ckall="${c}">${allOn ? '↺ Bỏ tick tất cả' : '✓ Đạt tất cả ' + n + ' mục'}</button></div>`}` + it.map((v,j) => itemHtml(c, j, v, e, 3)).join(''); }
   } else {
     const L = planLines(c), st = e.c || [], ro = histDay(c), editing = !ro && (PE.has(c) || !L.length);
     if (ro && !L.length) x += `<div class="rule">📜 Ngày này chưa có cách rèn.</div>`;
@@ -3257,7 +3258,8 @@ function panel(c){
       if ((s.sug||[]).length) x += `<div class="sugs"><span>Gợi ý (chạm để thêm 1 dòng):</span>${s.sug.map((g,j) => `<button class="sug" data-sug="${j}" data-code="${c}">${esc(g)}</button>`).join('')}</div>`;
       x += `<div class="btns"><button class="btn" data-saveplan="${c}">Lưu</button></div><div class="rule">👀 Mọi người xem được.</div>`;
     } else {
-      x += `<div class="row-h"><h4>${when} mình đã làm</h4>${ro ? '<span class="leg">📜 Lịch sử, chỉ xem</span>' : `<button class="lnk" data-editplan="${c}">✏️ Sửa</button>`}</div>` + L.map((v,j) => itemHtml(c, j, v, e, 3)).join('');
+      const n = L.length, allOn = L.every((_,j) => (st[j] | 0) === 1);
+      x += `<div class="row-h"><h4>${when} mình đã làm</h4>${ro ? '<span class="leg">📜 Lịch sử, chỉ xem</span>' : `<button class="lnk" data-editplan="${c}">✏️ Sửa</button>`}</div>` + `${ro || n < 2 ? '' : `<div class="ckall"><button class="btn ghost" data-ckall="${c}">${allOn ? '↺ Bỏ tick tất cả' : '✓ Đạt tất cả ' + n + ' mục'}</button></div>`}` + L.map((v,j) => itemHtml(c, j, v, e, 3)).join('');
     }
   }
   x += `<div class="rule">🎯 ${esc(ruleOf(c))}</div>`;
@@ -5510,7 +5512,7 @@ document.addEventListener('input', e => {
 
 /* ================== Tương tác ================== */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-nav],[data-tick],[data-go],[data-expand],[data-chk],[data-editlist],[data-cancellist],[data-savelist],[data-addli],[data-bchk],[data-bopen],[data-freeze],[data-unfreeze],[data-preview],[data-sug],[data-lsug],[data-logout],[data-rmode],[data-rgroup],[data-reset],[data-closepin],[data-unlockall],[data-prof],[data-closeprof],[data-showfut],[data-ln],[data-ck],[data-sk],[data-addsub],[data-scancel],[data-sadd],[data-sdel],[data-hfz],[data-hunfz],[data-pday],[data-editplan],[data-saveplan],[data-line]');
+  const t = e.target.closest('[data-tab],[data-nav],[data-tick],[data-go],[data-expand],[data-chk],[data-editlist],[data-cancellist],[data-savelist],[data-addli],[data-bchk],[data-bopen],[data-freeze],[data-unfreeze],[data-preview],[data-sug],[data-lsug],[data-logout],[data-rmode],[data-rgroup],[data-reset],[data-closepin],[data-unlockall],[data-prof],[data-closeprof],[data-showfut],[data-ln],[data-ck],[data-sk],[data-addsub],[data-scancel],[data-sadd],[data-sdel],[data-hfz],[data-hunfz],[data-pday],[data-editplan],[data-saveplan],[data-line],[data-ckall]');
   if (!t || !D) return;
   const ds = t.dataset, c = ds.code;
   if (ds.tab){ tab = ds.tab; ixTab(tab); render(); if (tab === 'rank' && BOARD) loadBoard(); if (tab === 'admin' && ADMIN) loadAdmin(); scrollTo({top:0,behavior:'smooth'}); return; }
@@ -5547,6 +5549,9 @@ document.addEventListener('click', async e => {
   if (ds.ln !== undefined){ if (vi > T) return; if (!canEdit(c,vi)) return lockMsg(); const pk = pkey(c,vi), en = ent(c,pk), j = +ds.ln, v = +ds.st; en.c = Array.from({length: planLines(c).length}, (_,k) => en.c[k] | 0); en.c[j] = en.c[j] === v ? 0 : v; if (en.m) en.m = 0; markDirty(rowKeyOf(c,vi)); syncAuto(c, vi); return; }
   if (ds.ck !== undefined){ if (vi > T) return; if (!canEdit(c,vi)) return lockMsg(); const pk = pkey(c,vi), en = ent(c,pk), j = +ds.ck, v = +ds.st, n = kindOf(c) === 'note' ? planLines(c).length : listItems(spec(c).ref || c).length;
     en.c = Array.from({length: Math.max(n, en.c.length)}, (_,k) => en.c[k] | 0); en.c[j] = en.c[j] === v ? 0 : v; if (en.m && kindOf(c) === 'note') en.m = 0; markDirty(rowKeyOf(c,vi)); syncAuto(c, vi); return; }
+  if (ds.ckall){ const c2 = ds.ckall; if (vi > T) return; if (!canEdit(c2,vi)) return lockMsg(); const pk = pkey(c2,vi), en = ent(c2,pk), n = kindOf(c2) === 'note' ? planLines(c2).length : listItems(spec(c2).ref || c2).length;   // 07/12: tick hàng loạt
+    if (!n) return; en.c = Array.from({length: Math.max(n, (en.c || []).length)}, (_,k) => (en.c || [])[k] | 0); const all = en.c.slice(0, n).every(v => v === 1);
+    for (let k = 0; k < n; k++) en.c[k] = all ? 0 : 1; if (en.m && kindOf(c2) === 'note') en.m = 0; markDirty(rowKeyOf(c2,vi)); syncAuto(c2, vi); toast(all ? 'Đã bỏ tick ' + n + ' mục' : '✅ Đã tick đạt ' + n + ' mục'); return; }
   if (ds.sk !== undefined){ if (vi > T) return; if (!canEdit(c,vi)) return lockMsg(); const pk = pkey(c,vi), en = ent(c,pk), j = +ds.sk, v = +ds.st, id = ds.sid; en.s = en.s || {};
     if (en.s[id] === v) delete en.s[id]; else en.s[id] = v;
     if (v === 1 && en.s[id] === 1 && !((en.c || [])[j] | 0)){ const n = kindOf(c) === 'note' ? planLines(c).length : listItems(c).length; en.c = Array.from({length: Math.max(n, en.c.length)}, (_,k) => en.c[k] | 0); en.c[j] = 1; if (en.m && kindOf(c) === 'note') en.m = 0; }
@@ -6354,7 +6359,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .run-head{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-size:15px}
 .run-head span{font-size:13px;color:var(--muted)}
 .run-form{margin-top:12px}
-.run-dates,.run-types{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.run-dates,.run-types{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}.run-late .run-date{flex:0 0 auto;padding:6px 10px;border:1px solid var(--line)}.ckall{display:flex;justify-content:flex-end;margin:2px 0 6px}.ckall .btn{padding:6px 12px;font-size:13px}
 .run-date,.run-type{flex:1;padding:8px 8px;border-radius:10px;background:var(--bg);font-weight:700;font-size:13px}
 .run-date.on,.run-type.on{background:var(--primary);color:#0D1612}
 .run-photo{display:block;border:1.5px dashed var(--line);border-radius:14px;padding:12px;text-align:center;cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:8px}
@@ -6405,14 +6410,16 @@ function runCard(){
   if (!RUNS && !RUNSBUSY) runLoadMine();
   const f = RUNF, td = (RUNS && RUNS.today) || D.today, yd = addDays(td, -1), canY = runCanYest() && f.type !== 'tread';
   if (f.type === 'tread' && f.date !== td) f.date = td;
-  const lo7 = addDays(td, -7), lateOn = f.type !== 'tread' && f.date < yd && f.date >= lo7;   // 25/11: nộp bù tối đa 7 ngày (ảnh phải có ngày khớp)
+  const lo7 = addDays(td, -7), lateOn = f.type !== 'tread' && f.date <= yd && f.date >= lo7 && !(f.date === yd && canY);   // 25/11: nộp bù tối đa 7 ngày (ảnh phải có ngày khớp); 07/12: sau 12h chọn được cả hôm qua
   if (f.date !== td && !(f.date === yd && canY) && !lateOn) f.date = td;
+  const lateDays = []; if (f.type !== 'tread') for (let d = canY ? addDays(yd, -1) : yd; d >= lo7; d = addDays(d, -1)) lateDays.push(d);   // 07/12: nút từng ngày thay ô lịch (ô lịch điện thoại hay lỗi, iPhone không chặn ngày ngoài hạn)
+  const lateShow = f.type !== 'tread' && (f.lateOpen || lateOn), wdS = d => ['CN','T2','T3','T4','T5','T6','T7'][pd(d).getDay()];
   const items = (RUNS && RUNS.items) || [], tot = items.filter(x => x.date === td && x.st === 'Hợp lệ').reduce((a,x) => a + x.km, 0);
   const head = `<div class="run-head" data-runtoggle="1"><b>🏃 Chạy bộ hôm nay</b><span>${tot ? runKmTxt(tot) + ' km · ' : ''}${f.open ? 'Thu gọn ▴' : 'Mở ▾'}</span></div>`;
   if (!f.open) return `<div class="card run-card">${head}${obxCard('run')}</div>`;
   const raw = runNum(f.km), ok = raw > 0, best = f.ocr && f.ocr.best, auto = best != null && ok && Math.abs(raw - best) <= 0.05;
   const list = items.map(x => { const ic = (RUN_TYPES[x.type] || RUN_TYPES.run)[0], off = x.st !== 'Hợp lệ';
-    return `<div class="run-item ${x.flag ? 'flag' : ''} ${off ? 'off' : ''}"><div><b>${x.date === td ? 'Hôm nay' : 'Hôm qua'} · ${ic} ${x.st === 'Chờ quản lý đọc ảnh' ? '… km' : runKmTxt(x.km) + ' km'}${x.type === 'bike' && x.st !== 'Chờ quản lý đọc ảnh' ? ` <small style="display:inline">(${runKmTxt(x.raw)} km đạp xe)</small>` : ''}</b>
+    return `<div class="run-item ${x.flag ? 'flag' : ''} ${off ? 'off' : ''}"><div><b>${x.date === td ? 'Hôm nay' : x.date === yd ? 'Hôm qua' : 'Ngày ' + dm(x.date)} · ${ic} ${x.st === 'Chờ quản lý đọc ảnh' ? '… km' : runKmTxt(x.km) + ' km'}${x.type === 'bike' && x.st !== 'Chờ quản lý đọc ảnh' ? ` <small style="display:inline">(${runKmTxt(x.raw)} km đạp xe)</small>` : ''}</b>
       <small>${x.st === 'Chờ quản lý đọc ảnh' ? '⏳ Số km đang được cập nhật, vui lòng chờ' : x.st === 'Sai tên' && x.ap === 'wait' ? '⏳ Chờ quản lý xác nhận tên trên ảnh' : (x.pace ? 'Pace ' + esc(x.pace) + '/km · ' : '') + esc(x.st) + (x.aiTxt ? ' · 🤖 ' + esc(x.aiTxt) : x.flag ? ' · ⚠️ ' + esc(x.why) : '')}</small></div>
       ${x.canCancel ? `<button class="btn ghost run-cancel" data-runcancel="${esc(x.rid)}">${RUNDEL === x.rid ? 'Bấm lần nữa để hủy' : 'Hủy'}</button>` : ''}
       ${x.canAppeal && RUNAP !== x.rid ? `<button class="btn ghost run-cancel" data-runappeal="${esc(x.rid)}">Khiếu nại</button>` : ''}
@@ -6420,7 +6427,8 @@ function runCard(){
       ${RUNAP === x.rid ? `<div class="run-apf"><input type="text" maxlength="300" placeholder="Lý do, ví dụ: ảnh chụp trang tổng quan nên không có ngày; buổi chạy lúc 6h sáng nay" data-apreason><button class="btn" data-runapsend="${esc(x.rid)}">Gửi</button><button class="lnk" data-runapx>Thôi</button></div>` : ''}`; }).join('');
   if (RUNQ) return `<div class="card run-card">${head}${obxCard('run')}<div class="run-form">${runQHtml()}${items.length ? `<div class="run-list">${list}</div>` : ''}</div></div>`;
   return `<div class="card run-card">${head}${obxCard('run')}<div class="run-form">
-    <div class="run-dates"><button class="run-date ${f.date === td ? 'on' : ''}" data-rundate="${td}">Hôm nay ${dm(td)}</button>${canY ? `<button class="run-date ${f.date === yd ? 'on' : ''}" data-rundate="${yd}">Hôm qua ${dm(yd)}</button>` : ''}${f.type !== 'tread' ? `<label class="run-date ${lateOn || (f.date === yd && !canY) ? 'on' : ''}">Bù ngày cũ <input type="date" data-runlate="1" min="${lo7}" max="${yd}" value="${f.date !== td ? f.date : ''}" style="width:9.5em"></label>` : ''}</div>
+    <div class="run-dates"><button class="run-date ${f.date === td ? 'on' : ''}" data-rundate="${td}">Hôm nay ${dm(td)}</button>${canY ? `<button class="run-date ${f.date === yd ? 'on' : ''}" data-rundate="${yd}">Hôm qua ${dm(yd)}</button>` : ''}${f.type !== 'tread' ? `<button class="run-date ${lateOn ? 'on' : ''}" data-runlatetog="1">${lateOn ? 'Bù ngày ' + dm(f.date) : 'Bù ngày cũ'} ${lateShow ? '▴' : '▾'}</button>` : ''}</div>
+    ${lateShow ? `<div class="run-dates run-late">${lateDays.map(d => `<button class="run-date ${f.date === d ? 'on' : ''}" data-rundate="${d}">${wdS(d)} ${dm(d)}</button>`).join('')}</div><div class="rule" style="margin:-2px 0 8px">Nộp bù tối đa 7 ngày: ảnh chụp màn hình phải ghi rõ ngày giờ chạy khớp ngày chọn (ví dụ "5/12", "Thứ Sáu lúc…").</div>` : ''}
     <div class="run-types">${Object.keys(RUN_TYPES).map(k => `<button class="run-type ${f.type === k ? 'on' : ''}" data-runtype="${k}">${RUN_TYPES[k][0]} ${RUN_TYPES[k][1]}</button>`).join('')}</div>
     ${f.type === 'tread' ? `<div class="run-photo" data-runask="1" role="button">${f.img ? `<img class="run-prev" src="${f.img}" alt="Ảnh đã chụp"><small>Chạm để chụp lại</small>` : '📸 Bấm để chụp màn hình máy chạy bằng camera trong app (thấy rõ ô DISTANCE và TIME). Chụp ngay sau khi chạy xong.'}</div>`
       : `<div class="run-photo" data-runask="1" role="button">${f.img ? `<img class="run-prev" src="${f.img}" alt="Ảnh đã chọn"><small>Chạm để chọn ảnh khác</small>` : '📷 Chọn ảnh chụp màn hình từ Strava hoặc app tương tự (Garmin Connect, Nike Run Club, Samsung Health…)<br><small>Chọn được nhiều ảnh một lần (tối đa 6), app tự xếp vào từng ngày</small>'}</div>`}
@@ -6671,14 +6679,16 @@ function runQGuess(it){
   else if (ok.length === 1) it.date = ok[0];
   else if (rel.length){ it.date = rel.indexOf(0) < 0 ? addDays(td, -1) : (new Date().getHours() < 3 && days[1] ? days[1] : td); it.sure = days.length === 1 || rel.indexOf(0) < 0; }
   else { it.date = td; if (runNoReadO(o)) it.sure = days.length === 1; }   // ảnh chưa đọc được → không biết ngày, hỏi người dùng
-  it.late = days.indexOf(it.date) < 0;
+  it.late = days.indexOf(it.date) < 0 && (it.date > td || it.date < addDays(td, -7));   // 07/12: trong 7 ngày vẫn nộp bù được
+  it.old = days.indexOf(it.date) < 0 && !it.late;
 }
 function runQWarn(it){
   const o = it.ocr || {};
   if (it.cam) return 'Ảnh chụp bằng camera, không phải ảnh chụp màn hình app: nộp sẽ vào mục Spam, chưa được tính';
   if (o.tread === true || it.led) return 'Ảnh màn hình máy chạy (phải nộp ở ô Máy chạy): nộp sẽ vào mục Spam, chưa được tính';
   if (runNoReadO(o)) return '';
-  if (it.late) return 'Ảnh là buổi ngày ' + dm(it.date) + ', đã quá hạn nộp (chỉ nộp hôm nay, hoặc hôm qua trước 12h)';
+  if (it.late) return 'Ảnh là buổi ngày ' + dm(it.date) + ', đã quá hạn nộp (chỉ nộp bù được trong 7 ngày gần đây)';
+  if (it.old && o.noWhen) return 'Nộp bù ngày ' + dm(it.date) + ' cần ảnh ghi rõ ngày giờ chạy. Ảnh này không có ngày nên sẽ bị từ chối';
   if (o.noWhen) return 'Ảnh không có ngày giờ (ảnh Strava chia sẻ không ghi ngày) nên sẽ không được tính. Hãy chụp màn hình trang chi tiết buổi chạy, có dòng "Hôm nay lúc …"';
   if (o.wcs && o.wcs[it.date] === 'wrong') return 'Ngày trên ảnh' + (o.whenTxt ? ' (' + o.whenTxt + ')' : '') + ' khác ngày ' + dm(it.date) + ' nên sẽ không được tính';
   if (o.slow && it.type !== 'bike') return o.slow;
@@ -6760,7 +6770,7 @@ async function runQSend(){
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-rq],[data-rqd],[data-rqx]'); if (!t || !RUNQ) return;
   const Q = RUNQ;
-  if (t.dataset.rqd){ const [id, d] = t.dataset.rqd.split('|'), it = Q.items.find(x => x.id === id); if (it && !Q.sending){ it.date = d; it.sure = true; it.late = false; Q.warnOk = 0; Q.err = ''; } runRefresh(); return; }
+  if (t.dataset.rqd){ const [id, d] = t.dataset.rqd.split('|'), it = Q.items.find(x => x.id === id); if (it && !Q.sending){ it.date = d; it.sure = true; it.late = false; it.old = false; Q.warnOk = 0; Q.err = ''; } runRefresh(); return; }
   if (t.dataset.rqx){ if (!Q.sending){ Q.items = Q.items.filter(x => x.id !== t.dataset.rqx); Q.warnOk = 0; Q.err = ''; if (!Q.items.length) RUNQ = null; } runRefresh(); return; }
   if (t.dataset.rq === 'send') runQSend();
   else if (t.dataset.rq === 'close' && !Q.sending){ RUNQ = null; runRefresh(); }
@@ -7145,7 +7155,7 @@ function runAdminSection(){
 }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-runtoggle],[data-runtype],[data-rundate],[data-runsubmit],[data-runcancel],[data-runmon],[data-runsettings],[data-runsavemap],[data-runresync],[data-runappeal],[data-runapsend],[data-runapx],[data-runrev],[data-rungen],[data-svsave],[data-runbug],[data-runpick]');
+  const t = e.target.closest('[data-runtoggle],[data-runtype],[data-rundate],[data-runsubmit],[data-runcancel],[data-runmon],[data-runsettings],[data-runsavemap],[data-runresync],[data-runappeal],[data-runapsend],[data-runapx],[data-runrev],[data-rungen],[data-svsave],[data-runbug],[data-runpick],[data-runlatetog]');
   if (!t || !D) return;
   const ds = t.dataset;
   if (ds.svsave !== undefined){ const v = (document.querySelector('[data-svname]') || {}).value || '';
@@ -7168,6 +7178,7 @@ document.addEventListener('click', async e => {
   if (ds.runtype){ const was = RUNF.type; RUNF.type = ds.runtype;
     if (was !== RUNF.type && (was === 'tread' || RUNF.type === 'tread')){ RUNF.seq++; RUNF.img = ''; RUNF.ocr = null; RUNF.km = ''; RUNF.min = ''; RUNF.err = ''; RUNF.busy = false; RUNF.exifNo = false; RUNF.shot = 0; }   // máy chạy đọc ảnh kiểu khác và phải chụp trực tiếp → chọn lại ảnh
     runRefresh(); return; }
+  if (ds.runlatetog){ const open = RUNF.lateOpen || !!document.querySelector('.run-late'); RUNF.lateOpen = !open; if (open) RUNF.date = (RUNS && RUNS.today) || D.today; RUNF.warnOk = 0; RUNF.err = ''; runRefresh(); return; }
   if (ds.rundate){ RUNF.date = ds.rundate; RUNF.warnOk = 0; RUNF.err = ''; runRefresh(); return; }
   if (ds.runsubmit){ runSend(); return; }
   if (ds.runbug){ runSend(true); return; }
@@ -7416,7 +7427,7 @@ function mindNudge(){ const n = toolOpen().length; const ck = MIND && !MIND.erro
   return `<div class="card hnudge" data-tab="mind"><b>🧠 Tâm Trí</b><span>${tags}</span><em>Mở ›</em></div>`; }
 let MYEST = 0;   // 17/11: 1 = đang nộp bù cho hôm qua (tới 12:00)
 let MIND = null, MINDBUSY = false, MREC = null, MFALL = '', MBOOK = (() => { try { return localStorage.getItem('rh_book') || ''; } catch(e){ return ''; } })(), MMODE = 'doc', MSUB = '';
-async function mindLoad(){ if (MINDBUSY) return; MINDBUSY = true; try { MIND = await call('mindMine', TOKEN); mindAutoTick(); } catch(e){ MIND = {error: e.message}; } MINDBUSY = false; if (tab === 'mind') render(); }
+async function mindLoad(){ if (MINDBUSY) return; MINDBUSY = true; try { MIND = await call('mindMine', TOKEN); if (MIND) MIND._t = Date.now(); mindAutoTick(); } catch(e){ MIND = {error: e.message}; } MINDBUSY = false; if (tab === 'mind') render(); }
 /** Cam kết đạt → tự tích Niềm tin tích cực (13) */
 function mindAutoTick(){ if (!MIND || typeof toolTick !== 'function') return;
   if (MIND.ck && MIND.ck.done && toolTick('13', MIND.today, /x/)) toast('🌤️ Đã tự tích thói quen Niềm tin tích cực');
@@ -7426,6 +7437,7 @@ function mindAutoTick(){ if (!MIND || typeof toolTick !== 'function') return;
 const mmss = s => Math.floor(s/60) + ':' + ('0' + Math.floor(s%60)).slice(-2);
 function mindView(){
   if (!MIND && !MINDBUSY) mindLoad();
+  else if (MIND && !MINDBUSY && !MREC && (!MIND._t || Date.now() - MIND._t > 600000)){ MIND._t = Date.now(); setTimeout(mindLoad, 0); }   // 07/12: dữ liệu quá 10 phút → tải lại (ngày, hạn bù hôm qua)
   const h = `<div class="sec"><h3>🧠 Tâm Trí</h3></div>`;
   const tools = typeof toolsCard === 'function' ? toolsCard() : '';
   if (!MIND) return h + `<div class="card"><div class="muted">Đang tải…</div></div>` + tools;
@@ -7434,10 +7446,12 @@ function mindView(){
 }
 function mBookTag(x){ return x.kind === 'docsach' && x.book ? `📕 ${esc(x.book)} <button class="lnk" data-mbook="${esc(x.rid)}" title="Sửa tên sách">✏️</button>` : ''; }
 function mindRes(L){ return (L || []).map(x => `<div class="mres ${x.st === 'Đạt' ? 'ok' : x.st === 'Chưa đạt' ? 'no' : 'wait'}">${x.st === 'Đạt' ? '✅' : x.st === 'Chưa đạt' ? '❌' : '⏳'} <b>${esc(x.st === 'Chờ chấm' ? 'Đã nhận, đang chờ chấm' : x.st)}</b>${x.note && x.st !== 'Chờ chấm' ? ' · ' + esc(x.note) : ''}${mBookTag(x) ? '<br>' + mBookTag(x) : ''}${x.sum ? `<br><small>📖 ${esc(x.sum)}</small>` : ''}</div>`).join(''); }
-function yestOk(kind){ return !!(MIND && MIND.canYest) && !(kind === 'camket' ? MIND.ckY : MIND.dsY); }   // không đặt lại MYEST ở đây: 2 thẻ (cam kết, đọc sách) dùng chung công tắc
+const vnNow = () => { const p = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false}).formatToParts(new Date()), g = t => (p.find(x => x.type === t) || {}).value || ''; return {d: g('year') + '-' + g('month') + '-' + g('day'), h: (+g('hour') || 0) % 24}; };
+/** 07/12: app mở từ sáng (hoặc từ hôm trước) thì MIND.canYest cũ → sau 12:00 vẫn hiện nút Bù hôm qua, nộp bị máy chủ từ chối. Kiểm thêm giờ thật. */
+function yestOk(kind){ if (!MIND || !MIND.canYest) return false; const n = vnNow(); if (n.h >= 12 || (MIND.today && MIND.today !== n.d)) return false; return !(kind === 'camket' ? MIND.ckY : MIND.dsY); }   // không đặt lại MYEST ở đây: 2 thẻ (cam kết, đọc sách) dùng chung công tắc
 function yestSw(kind){
   if (MIND && MIND.canYest === undefined) return `<div class="rule">⚠️ Máy chủ chưa cập nhật Code.gs v14.11.67 nên chưa có nút Bù hôm qua.</div>`;
-  return yestOk(kind) && !MREC ? `<div class="dsw"><button class="${MYEST ? '' : 'on'}" data-myest="0">Hôm nay</button><button class="${MYEST ? 'on' : ''}" data-myest="1">Bù hôm qua (tới 12:00)</button></div>` : '';
+  return yestOk(kind) && !MREC ? `<div class="dsw"><button class="${MYEST ? '' : 'on'}" data-myest="0">Hôm nay</button><button class="${MYEST ? 'on' : ''}" data-myest="1">Bù hôm qua ${MIND && MIND.yest ? dm(MIND.yest) : ''} (tới 12:00)</button></div>` : '';
 }
 function mindRecUI(kind){
   const r = MREC && MREC.kind === kind ? MREC : null;
