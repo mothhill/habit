@@ -1122,7 +1122,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.152';
+const APP_VER = 'v19.11.153';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* Đợt 5 (W1): đo tốc độ thật (LCP, INP, CLS, TTFB, FCP) bằng web-vitals, CHỈ lấy mẫu ~20% phiên. Thư viện nằm ở <script id="wv-src"> cuối trang (không chạy, không phân tích
@@ -8760,7 +8760,7 @@ function quotaHtml(){
   const q = QUOTA; if (!q || !q.weeks) return '';
   const K = [['run','🏃','Chạy bộ','buổi chạy'],['read','📚','Đọc sách','buổi đọc sách'],['ck','🤝','Cam kết','buổi cam kết']];
   const mm = +q.ym.slice(5), w = q.weeks.find(x => x.cur), pastMiss = {};
-  q.weeks.filter(x => x.past).forEach(x => K.forEach(([k]) => { if (x[k] != null && x[k] < q.need[k]) pastMiss[k] = (pastMiss[k] || 0) + q.need[k] - x[k]; }));
+  q.weeks.filter(x => x.past && !x.free).forEach(x => K.forEach(([k]) => { if (x[k] != null && x[k] < q.need[k]) pastMiss[k] = (pastMiss[k] || 0) + q.need[k] - x[k]; }));
   const miss = K.filter(([k]) => pastMiss[k]).map(([k,ic,,u]) => `${ic} ${pastMiss[k]} ${u}`);
   let body = '', warn = '';
   if (!w) body = `<div class="qrest">💤 Ngày nghỉ (29–31): không tính chỉ tiêu, làm thì vẫn tốt.</div>`;
@@ -8792,7 +8792,7 @@ function trackView(){
   if (!q) return top + `<div class="loading" style="min-height:30vh"><div class="spin"></div>Đang tải bảng theo dõi…</div>`;
   if (q.error) return top + `<div class="empty">${esc(q.error)}</div>`;
   const K = [['run','🏃'],['read','📚'],['ck','🤝']];
-  const chip = (v, need, w) => v == null ? `<i class="tkc na">–</i>` : `<i class="tkc ${v >= need ? 'ok' : w.past ? 'bad' : w.cur ? 'cur' : 'fut'}">${v}/${need}</i>`;
+  const chip = (v, need, w) => v == null ? `<i class="tkc na">–</i>` : `<i class="tkc ${v >= need ? 'ok' : w.past && !w.free ? 'bad' : w.cur ? 'cur' : 'fut'}">${v}/${need}</i>`;
   const rows = q.rows.slice().sort((a,b) => b.total - a.total || String(a.name).localeCompare(String(b.name), 'vi'));
   const list = rows.map((r,k) => `<div class="tkp ${r.id === q.me ? 'me' : ''}"><div class="tkh"><div class="tkpos">${k < 3 && r.total > 0 ? ['🥇','🥈','🥉'][k] : k + 1}</div><div class="rn"><b>${esc(r.name)}${r.id === q.me ? ' (bạn)' : ''}</b><small>${esc(r.dept)}</small></div><div class="rv">${r.total}<small>lượt</small></div></div>`
     + K.map(([c,ic]) => `<div class="tkr"><span>${ic}</span>${q.weeks.map(w => chip(r[c][w.b-1], q.need[c], w)).join('')}</div>`).join('') + `</div>`).join('');
