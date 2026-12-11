@@ -1122,7 +1122,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.153';
+const APP_VER = 'v19.11.154';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* Đợt 5 (W1): đo tốc độ thật (LCP, INP, CLS, TTFB, FCP) bằng web-vitals, CHỈ lấy mẫu ~20% phiên. Thư viện nằm ở <script id="wv-src"> cuối trang (không chạy, không phân tích
@@ -9789,7 +9789,7 @@ html.mau-vlsn[data-theme=light] .gym-chip.add,html.mau-vlsn[data-theme=light] .r
 html.mau-vlsn[data-theme=light] .run-date,html.mau-vlsn[data-theme=light] .run-type{background:var(--card2);border:var(--bw-sm) solid var(--edge)}
 html.mau-vlsn[data-theme=light] .gym-form{background:var(--primary-soft);border:var(--bw-sm) solid var(--edge)}
 html.mau-vlsn[data-theme=light] .gym-lg,html.mau-vlsn[data-theme=light] .gym-gl{font-family:var(--fh)}
-html.mau-vlsn[data-theme=light] .gw-r i{border:var(--bw-sm) solid var(--edge)}
+html.mau-vlsn[data-theme=light] .gw-r:not(.gw-h) i{border:var(--bw-sm) solid var(--edge)}
 html.mau-vlsn[data-theme=light] .gw-r i.on{background:var(--primary);border-color:var(--ol)}
 html.mau-vlsn[data-theme=light] .run-item.flag{box-shadow:inset 5px 0 0 var(--gold)}
 /* ô nhập: viền 2px, lấy nét viền --primary 3px */
@@ -9861,6 +9861,17 @@ html.mau-vlsn[data-theme=light] #toast{background:var(--y);color:var(--on-y);bor
 html.mau-vlsn[data-theme=light] .ladder .cur small,html.mau-vlsn[data-theme=light] .ladder .lv.cur small,html.mau-vlsn[data-theme=light] .pick.on small,html.mau-vlsn[data-theme=light] .pick.on span{color:var(--on-y)}
 html.mau-vlsn[data-theme=light] .bars .goal{color:var(--gold)}
 html.mau-vlsn[data-theme=light] .err-line{color:var(--bad) !important}
+/* ---------- 19. v154: sửa lệch tông cột trái + gãy dòng (chỉ vlsn sáng) ---------- */
+html.mau-vlsn[data-theme=light] .side .bd{border:var(--bw-sm) solid var(--edge)}
+html.mau-vlsn[data-theme=light] .side .bd.slp{background:var(--card2)}
+html.mau-vlsn[data-theme=light] .side .quote{background:var(--primary-soft);border:var(--bw-sm) solid var(--edge)}
+html.mau-vlsn[data-theme=light] .dhban{border-width:var(--bw-sm);padding:10px}
+html.mau-vlsn[data-theme=light] .btns .btn{padding-left:10px;padding-right:10px}
+html.mau-vlsn[data-theme=light] .gw-r{gap:3px}
+html.mau-vlsn[data-theme=light] .gw-h i{white-space:nowrap}
+html.mau-vlsn[data-theme=light] .ketc{padding-left:18px;padding-right:18px}
+html.mau-vlsn[data-theme=light] .bars{gap:5px}
+html.mau-vlsn[data-theme=light] .bar small{white-space:nowrap}
 
 /* ---------- 0. Chế độ TỐI: không có bản tối mới – giữ đúng bảng tối gốc Biển lặng (chép nguyên luật của gốc, đổi tên lớp) ---------- */
 html.mau-vlsn:not([data-theme=light]){--bg:#111A1F;--card:#1A252C;--ink:#E4ECEF;--muted:#9FB0B8;--line:#2A3841;--primary:#5CC8B8;--primary-soft:color-mix(in srgb,#5CC8B8 14%,transparent);--on-primary:#0B1A18;--gold:#F2A27C;--gold-soft:color-mix(in srgb,#F2A27C 16%,transparent);--peach:#EF6F6F;--peach-soft:color-mix(in srgb,#EF6F6F 14%,transparent);--pink:#2E2A44;--tag-ink:#D9D2F5}
