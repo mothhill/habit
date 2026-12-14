@@ -1,0 +1,40 @@
+# MẪU workflow GitHub Actions – CHƯA đặt vào kho thật (phiên phát hành chép). Đặt thành .github/workflows/kiem.yml trong kho `habit` (giao diện); chép 3-test/kiem-script.mjs và 3-test/giao-dien vào `kiem/`.
+# Cấu trúc theo mẫu chính thức playwright.dev/docs/ci-intro.
+name: Kiem tra giao dien
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+permissions:
+  contents: read
+
+jobs:
+  giao-dien:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      INDEX_HTML: index.html     # kho `habit`: index.html ở gốc
+      PW_CHANNEL: ""             # dùng Chromium của Playwright, không cần Chrome cài sẵn
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: node --check mọi khối script
+        run: node kiem/kiem-script.mjs "$INDEX_HTML"
+      - name: Cài Playwright (Python) + trình duyệt
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Playwright khói (dữ liệu giả)
+        run: python kiem/giao-dien/thu-khoi.py "$INDEX_HTML"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: anh-chup-giao-dien
+          path: kiem/giao-dien/ket-qua/*.png
+          retention-days: 14
