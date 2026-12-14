@@ -1122,7 +1122,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 <script>
 /* ================== 90 DAYS RICH HABIT – giao diện ================== */
 const APP = '90 Days Rich Habits';
-const APP_VER = 'v19.11.154';
+const APP_VER = 'v19.11.155';
 try { if (localStorage.getItem('rh_fx') === '0') document.documentElement.classList.add('no-fx'); } catch(e){}   // v18.11.115: Chế độ đơn giản   // vNGÀY.THÁNG.SỐ: hai số đầu = ngày phát hành, số cuối tăng dần mãi (không về 1 khi sang ngày)
 document.getElementById('appver').textContent = APP_VER;
 /* Đợt 5 (W1): đo tốc độ thật (LCP, INP, CLS, TTFB, FCP) bằng web-vitals, CHỈ lấy mẫu ~20% phiên. Thư viện nằm ở <script id="wv-src"> cuối trang (không chạy, không phân tích
@@ -1180,6 +1180,7 @@ if (perfPick()) window.addEventListener('load', () => { setTimeout(() => (window
       fetch(SB_URL, {method: 'POST', keepalive: true, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn: 'logErr', args: [p]})}).catch(() => {});
     } catch(e){}
   }
+  window.rhSendErr = send;   /* 14/12: cho loadBS ghi lỗi badgeStats */
   window.addEventListener('error', e => { if (e && e.target && e.target !== window) return; send(e && (e.message || (e.error && e.error.message)), e && e.filename, e && e.lineno, e && e.colno); });
   window.addEventListener('unhandledrejection', e => { const r = e && e.reason; send('Promise: ' + (r && r.message || r), r && r.stack ? String(r.stack).split('\n')[1] : '', 0, 0); });
 })();
@@ -2891,14 +2892,19 @@ function ixEdit(){
 }
 
 /* ===== Dữ liệu chạy bộ / gym từ máy chủ (badgeStats) ===== */
-let BSTAT = null, BSBUSY = false, BSAT = 0;
+let BSTAT = null, BSBUSY = false, BSAT = 0, BSFRESH = false, BSFAIL = 0;   /* 14/12: BSAT/BSFRESH chỉ đặt khi badgeStats gọi THÀNH CÔNG; BSTAT lấy từ bộ nhớ máy không được dùng để kết luận 'không có bài' */
 async function loadBS(force){
   if (PRACTICE || !TOKEN || !ME || BSBUSY) return;
   if (!BSTAT){ try { const c = JSON.parse(LS.get('rh_bs_' + ME.id) || 'null'); if (c && c.runs) BSTAT = c; } catch(e){} }
   if (!force && BSAT && Date.now() - BSAT < 600000) return;
+  if (!force && BSFAIL && Date.now() - BSFAIL < 60000) return;
   BSBUSY = true;
-  try { const r = await call('badgeStats', TOKEN); if (r && r.runs){ BSTAT = r; LS.set('rh_bs_' + ME.id, JSON.stringify(r)); } BSAT = Date.now(); ixAward(); bdgReplayCheck((r && r.rp) || BDG_RP0); }
-  catch(e){ BSAT = Date.now(); } finally { BSBUSY = false; }
+  try {
+    let r = null, err = null;
+    for (let k = 0; k < 2 && !(r && r.runs); k++){ try { r = await call('badgeStats', TOKEN); err = null; } catch(e){ err = e; if (k === 0) await new Promise(f => setTimeout(f, 3000)); } }
+    if (r && r.runs){ BSTAT = r; LS.set('rh_bs_' + ME.id, JSON.stringify(r)); BSAT = Date.now(); BSFRESH = true; BSFAIL = 0; ixAward(); bdgReplayCheck(r.rp || BDG_RP0); }
+    else { BSFAIL = Date.now(); try { window.rhSendErr && window.rhSendErr('badgeStats lỗi 2 lần: ' + ((err && err.message) || 'không có dữ liệu'), 'loadBS', 0, 0); } catch(e){} }
+  } finally { BSBUSY = false; }
 }
 const dayNo = ds => Math.floor(pd(ds).getTime()/864e5);
 function xstats2(x, n){
@@ -6701,6 +6707,7 @@ const TA_SAY = {"dragon_d": {"v": [["Đừng nhắc chuyện Long Môn. Bổn v�
 const TA_ORDER = ['dragon_d','satan','matu','fox','blackhole','jiang'];
 const TA_LET = 'abcdefghijklmnopqrstuvwxyz';
 const TA_PEN_D = 30, TA_PEN_W = 90, TA_PEN_SUB = 30, TA_FALL = 1000, TA_KFAIL = 1000;
+const taFree = d => d >= '2026-12-01' && d <= '2026-12-07';   /* 11/12 + 14/12: 1–7/12/2026 chỉ điền, không phạt tẩu hỏa (cả thiếu thói quen lẫn thiếu bài) */
 const taRest = d => +String(d).slice(8, 10) >= 29;   /* 29/11/2026: ngày 29, 30, 31 hằng tháng là ngày nghỉ, không xét tẩu hỏa */
 const taKOk = n => n >= 6 ? 400 : n >= 3 ? 250 : 150;   // thưởng vượt kiếp tăng dần (18/11)
 const TA_WARN = 3;   // báo trước 3 ngày
@@ -6762,7 +6769,7 @@ function taCalc(){
 }
 function taCalc0(){
   const key = TA_GEN + '|' + BSAT + '|' + T + '|' + D.today + '|' + (new Date().getHours() < EDIT_NOON);
-  const bsOk = !!(BSAT && BSTAT), tm = taMeta(), n = D.days.length, inP = new Array(n).fill(-1), fall = {}, kiep = {}, per = [];
+  const bsOk = !!(BSFRESH && BSTAT), tm = taMeta(), n = D.days.length, inP = new Array(n).fill(-1), fall = {}, kiep = {}, per = [];
   const list = tm.h.map(x => Object.assign({}, x, {hist: 1})).concat(tm.a ? [Object.assign({}, tm.a, {E: null, hist: 0})] : []);
   list.forEach((P, pi) => {
     let i0 = D.days.indexOf(P.S); if (i0 < 0){ if (P.S > D.days[n-1]) i0 = n; else if (P.S < D.days[0]) i0 = 0; else return; }
@@ -6772,7 +6779,7 @@ function taCalc0(){
       inP[i] = per.length; o.i1 = i; const M = i - i0 + 1; o.M = M;
       if (!dayFinal(i)) continue;
       const st = dayStat(i), hab = st.total === 0 || st.done / st.total >= THRESHOLD - 1e-9, sub = !bsOk || taSubs(D.days[i]).n > 0;
-      if (!P.hist && (!hab || !sub) && !taRest(D.days[i])){ fall[i] = 1; o.E = D.days[i]; o.r = !hab && !sub ? 'both' : !hab ? 'habit' : 'sub'; break; }
+      if (!P.hist && (!hab || !sub) && !taRest(D.days[i]) && !taFree(D.days[i])){ fall[i] = 1; o.E = D.days[i]; o.r = !hab && !sub ? 'both' : !hab ? 'habit' : 'sub'; break; }
       if (P.hist && P.E && i === iE){ fall[i] = 1; break; }
       o.dk++;
       if (M % 10 === 0 && bsOk){ const k = M / 10, ok = k === 6 ? [i - 2, i - 1, i].some(j => j >= i0 && taTestOk('t10', j)) : taTests(k).every(t => taTestOk(t, i));   /* kiếp 6: 10 km vào 1 trong 3 ngày */ kiep[i] = {n: k, ok}; if (ok){ o.ko++; o.kl = 0; } else { o.kf++; o.kl = (o.kl || 0) + 1;
@@ -6844,7 +6851,7 @@ function taSync(){
   if (!DATA_CACHED && !tm.a && tm.h.length){ const x = tm.h[tm.h.length - 1], ie = x.r === 'habit' && x.E ? D.days.indexOf(x.E) : -1;
     if (ie >= 0 && ie < T){ const st = dayStat(ie); if (st.total > 0 && st.done / st.total >= THRESHOLD - 1e-9){ tm.h.pop(); tm.a = {br: x.br, S: x.S, ts: Date.now()}; tm.ts = Date.now(); TA_GEN++; markDirty('META'); TA_PUSH = true; } } }
   const c = taCalc(), fp = c.per.find(o => !o.hist && o.E);
-  if (fp && tm.a && BSAT && !DATA_CACHED){ const iE = D.days.indexOf(fp.E);
+  if (fp && tm.a && BSFRESH && !DATA_CACHED){ const iE = D.days.indexOf(fp.E);
     if (iE >= 0 && iE <= T - 2){ tm.h.push({br: fp.br, S: fp.S, E: fp.E, r: fp.r}); tm.a = null; tm.ts = Date.now(); TA_GEN++; markDirty('META'); TA_PUSH = true; } }
   if (TA_PUSH) taPush();
   try { if (D.meta.ttu && D.meta.ttu.ts) LS.set(key, JSON.stringify(D.meta.ttu)); } catch(e){}
@@ -6893,7 +6900,7 @@ function taPenAdd(add){
     if (c.inP[i] < 0 || !dayFinal(i)) continue;
     if (c.fall[i]){ add(i, TA_FALL); continue; }
     DAILY.forEach(h => { if (!activeDay(h, i) || isNeutral(h.code, i) || inGrace(h, i) || D.daily[h.code][i]) return; add(i, TA_PEN_D); });
-    const s = taSubs(D.days[i]); if (BSAT && BSTAT) add(i, ((s.run ? 0 : 1) + (s.rd ? 0 : 1) + (s.ck ? 0 : 1)) * TA_PEN_SUB);
+    const s = taSubs(D.days[i]); if (BSFRESH && BSTAT) add(i, ((s.run ? 0 : 1) + (s.rd ? 0 : 1) + (s.ck ? 0 : 1)) * TA_PEN_SUB);
     if (c.kiep[i] && !c.kiep[i].ok) add(i, TA_KFAIL);
   }
   WEEKLY.forEach(h => { for (let w = 0; w <= weekOf(T); w++){ const b = wkB(w); if (b > T || c.inP[b] < 0 || c.fall[b] || !activeWeek(h, w) || D.weekly[h.code][w] || !(b < T - 1)) continue; add(b + 1, TA_PEN_W); } });
